@@ -1,15 +1,19 @@
 package app;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.List;
 
 import exception.DuplicateRecordException;
+import exception.DataStorageException;
 import exception.InvalidInputException;
 import exception.RecordNotFoundException;
 import model.BloodRequest;
 import model.BloodType;
+import model.Admin;
 import model.Donor;
 import model.Hospital;
 import model.HospitalStaff;
@@ -197,6 +201,15 @@ public class SystemTests {
 
         expectError("RQ-12 cancelled request cannot be fulfilled", IllegalStateException.class,
         () -> cancelled.fulfill());
+
+        expectError("RQ-13 restored request rejects zero units", IllegalArgumentException.class,
+                () -> BloodRequest.restore("REQ-500", "PT-5", BloodType.A_POS, 0,
+                        UrgencyLevel.URGENT, "Test Hospital", hosp, "S001",
+                        java.time.LocalDateTime.now(), BloodRequest.Status.OPEN));
+        expectError("RQ-14 restored request requires a status", IllegalArgumentException.class,
+                () -> BloodRequest.restore("REQ-500", "PT-5", BloodType.A_POS, 1,
+                        UrgencyLevel.URGENT, "Test Hospital", hosp, "S001",
+                        java.time.LocalDateTime.now(), null));
     }
 
     // =====================================================================
@@ -271,9 +284,24 @@ public class SystemTests {
         expectError("MT-11 donor without consent cannot receive alerts", IllegalStateException.class,
                 () -> noConsent.receiveAlert("test"));
 
+        near.withdrawConsent();
+        expectError("MT-13 withdrawn consent prevents sharing contact details", IllegalStateException.class,
+                () -> service.recordResponse(near, nurse, request, true));
+        check("MT-14 rejected response changes neither inbox nor reliability",
+                nurse.getInbox().size() == 1 && approx(near.getReliabilityScore(), 0.6));
+
+        HospitalStaff otherStaff = new HospitalStaff("S2", "Other Staff", "09221234568",
+                "Other Hospital", hosp);
+        expectError("MT-15 staff cannot respond to another hospital's request", IllegalArgumentException.class,
+                () -> service.recordResponse(reliable, otherStaff, request, true));
+        check("MT-16 wrong hospital receives no contact details and changes no score",
+                otherStaff.getInbox().isEmpty() && approx(reliable.getReliabilityScore(), 0.8));
+
         request.fulfill();
         expectError("MT-12 a closed request cannot be matched", IllegalStateException.class,
                 () -> service.findEligibleDonors(all, request, today));
+        expectError("MT-17 a closed request cannot accept donor responses", IllegalStateException.class,
+                () -> service.recordResponse(reliable, nurse, request, true));
     }
 
     // =====================================================================
@@ -355,8 +383,7 @@ public class SystemTests {
 
     // =====================================================================
     private static void testPersistenceAndRegistry() throws Exception {
-        String folder = "test-data";          // a separate folder, so your real data/ is untouched
-        deleteFolder(folder);
+        String folder = Files.createTempDirectory("dugtong-system-tests-").toString();
 
         Registry r1 = new Registry();
         SampleData.load(r1);
@@ -394,7 +421,64 @@ public class SystemTests {
         expectError("PS-11 duplicate mobile number is rejected", DuplicateRecordException.class,
                 () -> r1.addDonor(new Donor("D099", "Copy Phone", "09171234567", BloodType.A_POS, batangas)));
 
+        Registry gaps = new Registry();
+        gaps.addDonor(new Donor("D002", "Test Donor", "09990000001", BloodType.A_POS, batangas));
+        gaps.addAdmin(new Admin("D003", "Test Admin", "09990000002"));
+        check("PS-12 generated donor ID avoids donor and other account IDs", "D004".equals(gaps.nextDonorId()));
+        expectError("PS-21 account IDs cannot be reused across roles", DuplicateRecordException.class,
+                () -> gaps.addStaff(new HospitalStaff(" d002 ", "Test Staff", "09990000003",
+                        "Test Hospital", batangas)));
+
+        Path donorsFile = Path.of(folder, "donors.csv");
+        List<String> originalDonors = Files.readAllLines(donorsFile);
+        List<String> badDonors = new java.util.ArrayList<>(originalDonors);
+        List<String> donorFields = CsvUtil.parseLine(badDonors.get(1));
+        donorFields.set(7, "unknown");
+        badDonors.set(1, CsvUtil.join(donorFields.toArray()));
+        Files.write(donorsFile, badDonors);
+        expectError("PS-16 invalid saved consent is reported", DataStorageException.class,
+                () -> store.load(new Registry()));
+        donorFields = CsvUtil.parseLine(originalDonors.get(1));
+        donorFields.set(8, "unknown");
+        badDonors.set(1, CsvUtil.join(donorFields.toArray()));
+        Files.write(donorsFile, badDonors);
+        expectError("PS-18 invalid saved health status is reported", DataStorageException.class,
+                () -> store.load(new Registry()));
+        Files.write(donorsFile, originalDonors);
+
+        Path hospitalsFile = Path.of(folder, "hospitals.csv");
+        List<String> hospitals = Files.readAllLines(hospitalsFile);
+        List<String> hospitalFields = CsvUtil.parseLine(hospitals.get(1));
+        hospitalFields.set(5, "-1");
+        hospitals.set(1, CsvUtil.join(hospitalFields.toArray()));
+        Files.write(hospitalsFile, hospitals);
+        expectError("PS-17 negative saved stock is reported", DataStorageException.class,
+                () -> store.load(new Registry()));
+
+        Files.delete(hospitalsFile);
+        check("PS-19 remaining records are recognized when hospital data is missing", store.hasSavedData());
+        expectError("PS-20 missing hospital data is reported", DataStorageException.class,
+                () -> store.load(new Registry()));
+
         deleteFolder(folder);
+
+        Path blockedFolder = Files.createTempDirectory("dugtong-save-failure-");
+        Path blockedDestination = Files.createDirectory(blockedFolder.resolve("hospitals.csv"));
+        Path marker = Files.writeString(blockedDestination.resolve("keep.txt"), "keep");
+        try {
+            DataStore blockedStore = new DataStore(blockedFolder.toString());
+            expectError("PS-13 failed replacement reports an error", DataStorageException.class,
+                    () -> blockedStore.save(r1));
+            check("PS-14 failed replacement preserves the existing destination", Files.exists(marker));
+            try (var paths = Files.list(blockedFolder)) {
+                check("PS-15 failed replacement removes temporary files",
+                        paths.noneMatch(path -> path.getFileName().toString().endsWith(".tmp")));
+            }
+        } finally {
+            Files.deleteIfExists(marker);
+            Files.deleteIfExists(blockedDestination);
+            Files.deleteIfExists(blockedFolder);
+        }
     }
 
     private static void deleteFolder(String name) {

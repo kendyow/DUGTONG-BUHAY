@@ -152,7 +152,7 @@ public class FinderPanel extends JPanel {
             }
         });
         JScrollPane scroll = new JScrollPane(resultList);
-        scroll.setBorder(BorderFactory.createTitledBorder("Hospitals that can supply (nearest first)"));
+        scroll.setBorder(BorderFactory.createTitledBorder("Hospitals with last-reported stock (nearest first)"));
         side.add(scroll, BorderLayout.CENTER);
 
         JPanel buttons = new JPanel(new GridLayout(2, 1, 0, 6));
@@ -286,17 +286,17 @@ public class FinderPanel extends JPanel {
             map.fitTo(toShow);
 
             registry.getAuditLog().record("Public", "Searched " + type + " near " + here.getName());
-            autosave();
 
             if (found.isEmpty()) {
                 showSelected(null);
-                setStatus("No hospital in the system can supply " + units
+                setStatus("No hospital has last-reported stock for " + units
                         + " unit(s) for " + type + " right now.");
             } else {
                 resultList.setSelectedIndex(0);
-                setStatus(found.size() + " hospital(s) can supply " + units
+                setStatus(found.size() + " hospital(s) report stock for " + units
                         + " unit(s) for " + type + ".");
             }
+            autosave();
         } catch (IllegalArgumentException ex) {
             setStatus(ex.getMessage());
         }

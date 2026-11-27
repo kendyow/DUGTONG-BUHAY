@@ -33,16 +33,20 @@ public final class AccountDeactivationTests {
             accounts.enroll("A001", adminPassword);
             Donor donor = registry.findDonor("D001");
             donor.giveConsent();
+            registry.recordAlerted("R001", List.of(donor));
+            data.save(registry);
             check(!accounts.deactivate("D001", wrong), "Incorrect password is rejected");
             check(accounts.login("D001", password).isPresent(), "Account stays accessible");
             check(accounts.deactivate("D001", password), "Account is deactivated");
             check(accounts.login("D001", password).isEmpty(), "Deactivated account cannot sign in");
             check(!donor.hasConsented(), "Deactivated donor is excluded from alerts");
+            check(registry.getAlerted("R001").isEmpty(), "Deactivation clears pending invitations");
             Registry reloaded = new Registry();
             data.load(reloaded);
             AccountAccess restarted = new AccountAccess(store, reloaded);
             check(restarted.login("D001", password).isEmpty(), "Deactivation survives reload");
             check(!reloaded.findDonor("D001").hasConsented(), "Reloaded donor is excluded from alerts");
+            check(reloaded.getAlerted("R001").isEmpty(), "Restart clears invitations saved before deactivation");
             try {
                 restarted.enroll("D001", password);
                 throw new AssertionError("Deactivated account was enrolled again");
@@ -55,8 +59,23 @@ public final class AccountDeactivationTests {
                     "Incorrect administrator password is rejected");
             check(restarted.setAccountActive("A001", adminPassword, "D001", true),
                     "Administrator can restore the donor account");
+            check(!reloaded.findDonor("D001").hasConsented(), "Restored donor must give consent again");
+            check(reloaded.getAlerted("R001").isEmpty(), "Restoration does not revive invitations");
             AccountAccess restored = new AccountAccess(store, reloaded);
             check(restored.login("D001", password).isPresent(), "Restored account works after reload");
+            Donor restoredDonor = reloaded.findDonor("D001");
+            restoredDonor.giveConsent();
+            reloaded.recordAlerted("R001", List.of(restoredDonor));
+            reloaded.recordAlerted("R002", List.of(restoredDonor));
+            runMenu(ConsoleMenu.Role.DONOR, reloaded, data, restored,
+                    List.of("2", "D001", "3", "2", "0"), List.of(password));
+            check(reloaded.getAlerted("R001").isEmpty() && reloaded.getAlerted("R002").isEmpty(),
+                    "Donor withdrawal clears invitations across requests even after consent is given again");
+            reloaded.recordAlerted("R001", List.of(restoredDonor));
+            runAdminMenu(reloaded, data, restored, List.of("A001", "2", "D001", "0"),
+                    List.of(adminPassword));
+            check(reloaded.getAlerted("R001").isEmpty(), "Administrator withdrawal clears invitations");
+            check(!restoredDonor.hasConsented(), "Administrator withdrawal clears donor consent");
             runAdminMenu(reloaded, data, restored,
                     List.of("A001", "7", "D001", "n", "n", "0"), List.of(adminPassword));
             check(restored.login("D001", password).isPresent(), "Cancelled administrator action leaves account active");
@@ -72,7 +91,7 @@ public final class AccountDeactivationTests {
             } catch (IllegalStateException expected) {
                 check(true, "Last active administrator cannot self-deactivate");
             }
-            System.out.println("RESULT: 16 passed");
+            System.out.println("RESULT: 23 passed");
         } finally {
             Arrays.fill(password, '\0');
             Arrays.fill(wrong, '\0');
@@ -86,12 +105,17 @@ public final class AccountDeactivationTests {
 
     private static void runAdminMenu(Registry registry, DataStore data, AccountAccess accounts,
                                      List<String> answers, List<char[]> secrets) {
+        runMenu(ConsoleMenu.Role.ADMIN, registry, data, accounts, answers, secrets);
+    }
+
+    private static void runMenu(ConsoleMenu.Role role, Registry registry, DataStore data, AccountAccess accounts,
+                                List<String> answers, List<char[]> secrets) {
         Deque<String> fields = new ArrayDeque<>(answers);
         Deque<char[]> passwords = new ArrayDeque<>(secrets);
         PrintWriter output = new PrintWriter(new StringWriter(), true);
         InputReader input = new InputReader(output, prompt -> fields.removeFirst(),
                 prompt -> passwords.removeFirst().clone());
-        new ConsoleMenu(registry, data, accounts, input, output).runRole(ConsoleMenu.Role.ADMIN);
+        new ConsoleMenu(registry, data, accounts, input, output).runRole(role);
     }
 
     private static void check(boolean condition, String name) {

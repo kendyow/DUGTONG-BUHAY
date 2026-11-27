@@ -19,9 +19,9 @@ The system:
 - ranks donors using a swappable strategy (Nearest First, Most Reliable First, or Balanced),
 - tracks each hospital's blood stock with low-stock warnings,
 - forecasts which blood types may run short,
-- saves all data to CSV files so nothing is lost when the program closes.
+- saves application records to CSV files between runs.
 
-> **Disclaimer:** This is a classroom simulation. It is not medical advice. The waiting periods between donations are placeholder values and must be confirmed with the Philippine Red Cross or a licensed blood bank before any real use.
+> **Disclaimer:** This classroom simulation supports preliminary coordination. Contact hospitals or emergency services directly. Licensed healthcare professionals must assess donor eligibility and blood component compatibility, including appropriate laboratory testing. Donation waiting periods are placeholders.
 
 ## 2. Problem Being Addressed
 
@@ -127,13 +127,14 @@ DugtongBuhay/
 
 Windows:
 ```
-javac --release 17 -encoding UTF-8 -d bin src\exception\*.java src\model\*.java src\service\*.java src\gui\*.java src\auth\*.java src\app\*.java
+$sources = @(Get-ChildItem src -Recurse -Filter '*.java' | ForEach-Object { $_.FullName })
+javac --release 17 -encoding UTF-8 -d bin $sources
 java -cp bin app.GuiMain
 ```
 
 Mac / Linux:
 ```
-javac --release 17 -encoding UTF-8 -d bin src/exception/*.java src/model/*.java src/service/*.java src/gui/*.java src/auth/*.java src/app/*.java
+find src -name '*.java' -print0 | xargs -0 javac --release 17 -encoding UTF-8 -d bin
 java -cp bin app.GuiMain
 ```
 

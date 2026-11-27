@@ -73,6 +73,15 @@ public class MatchingService {
     /** Step 4: RESPOND. Updates reliability; hospital hears about acceptances. */
     public void recordResponse(Donor donor, HospitalStaff staff,
                                BloodRequest request, boolean accepted) {
+        if (!donor.hasConsented()) {
+            throw new IllegalStateException("The donor no longer consents to contact.");
+        }
+        if (request.getStatus() != BloodRequest.Status.OPEN) {
+            throw new IllegalStateException("The request is no longer open.");
+        }
+        if (!staff.getHospitalName().equalsIgnoreCase(request.getHospitalName())) {
+            throw new IllegalArgumentException("The request belongs to another hospital.");
+        }
         donor.updateReliability(accepted);
         if (accepted) {
             // Contact details are shared ONLY after the donor accepts.

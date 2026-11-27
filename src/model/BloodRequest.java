@@ -25,6 +25,24 @@ public class BloodRequest {
                         int unitsNeeded, UrgencyLevel urgency,
                         String hospitalName, Location hospitalLocation,
                         String requestedByStaffId) {
+        validateDetails(patientCode, bloodTypeNeeded, unitsNeeded, urgency,
+                hospitalName, hospitalLocation, requestedByStaffId);
+        counter++;
+        this.requestId = String.format("REQ-%03d", counter);
+        this.patientCode = patientCode.trim();
+        this.bloodTypeNeeded = bloodTypeNeeded;
+        this.unitsNeeded = unitsNeeded;
+        this.urgency = urgency;
+        this.hospitalName = hospitalName;
+        this.hospitalLocation = hospitalLocation;
+        this.requestedByStaffId = requestedByStaffId;
+        this.createdAt = LocalDateTime.now();
+        this.status = Status.OPEN;
+    }
+
+    private static void validateDetails(String patientCode, BloodType bloodTypeNeeded, int unitsNeeded,
+                                        UrgencyLevel urgency, String hospitalName, Location hospitalLocation,
+                                        String requestedByStaffId) {
         if (patientCode == null || patientCode.isBlank()) {
             throw new IllegalArgumentException("Patient code is required.");
         }
@@ -45,19 +63,8 @@ public class BloodRequest {
             throw new IllegalArgumentException("Hospital location is required.");
         }
         if (requestedByStaffId == null || requestedByStaffId.isBlank()) {
-    throw new IllegalArgumentException("Requesting staff ID is required.");
-}
-        counter++;
-        this.requestId = String.format("REQ-%03d", counter);
-        this.patientCode = patientCode.trim();
-        this.bloodTypeNeeded = bloodTypeNeeded;
-        this.unitsNeeded = unitsNeeded;
-        this.urgency = urgency;
-        this.hospitalName = hospitalName;
-        this.hospitalLocation = hospitalLocation;
-        this.requestedByStaffId = requestedByStaffId;
-        this.createdAt = LocalDateTime.now();
-        this.status = Status.OPEN;
+            throw new IllegalArgumentException("Requesting staff ID is required.");
+        }
     }
 
     public String getRequestId() { return requestId; }
@@ -114,7 +121,7 @@ public class BloodRequest {
                 + " | " + urgency + " | " + hospitalName + " | " + status;
     }
 
-        // Private constructor: used ONLY when loading saved data
+    // Private constructor used when loading saved data.
     private BloodRequest(String requestId, String patientCode, BloodType bloodTypeNeeded,
                          int unitsNeeded, UrgencyLevel urgency, String hospitalName,
                          Location hospitalLocation, String requestedByStaffId,
@@ -137,6 +144,14 @@ public class BloodRequest {
                                        UrgencyLevel urgency, String hospitalName,
                                        Location hospitalLocation, String requestedByStaffId,
                                        LocalDateTime createdAt, Status status) {
+        validateDetails(patientCode, bloodTypeNeeded, unitsNeeded, urgency,
+                hospitalName, hospitalLocation, requestedByStaffId);
+        if (requestId == null || requestId.isBlank()) {
+            throw new IllegalArgumentException("Request ID is required.");
+        }
+        if (createdAt == null || status == null) {
+            throw new IllegalArgumentException("Request time and status are required.");
+        }
         // Keep the shared counter ahead of every loaded ID, so new IDs never repeat
         String digits = requestId.replaceAll("\\D", "");
         if (!digits.isEmpty()) {

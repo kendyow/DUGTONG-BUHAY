@@ -13,9 +13,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
-/**
- 
-Displays the public dashboard actions.*/
+/** Displays the public dashboard actions. */
 public class DashboardPanel extends JPanel {
     private static final Color BACKGROUND = new Color(248, 248, 248);
     private static final Color RED = new Color(170, 30, 45);
@@ -31,7 +29,7 @@ public class DashboardPanel extends JPanel {
 
         JPanel heading = new JPanel(new GridLayout(0, 1, 0, 8));
         heading.setOpaque(false);
-JLabel title = new JLabel("DUGTONG-BUHAY");
+        JLabel title = new JLabel("DUGTONG-BUHAY");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 26f));
         title.setForeground(RED);
 
@@ -47,7 +45,7 @@ JLabel title = new JLabel("DUGTONG-BUHAY");
 
         actions.add(createAction(
                 "Find Blood Nearby",
-                "Search participating hospitals for available blood.",
+                "Search participating hospitals by last-reported stock.",
                 openFinder
         ));
 
@@ -86,7 +84,7 @@ JLabel title = new JLabel("DUGTONG-BUHAY");
         button.setForeground(Color.WHITE);
         button.setBackground(RED);
         button.setFocusPainted(true);
-button.setHorizontalAlignment(SwingConstants.CENTER);
+        button.setHorizontalAlignment(SwingConstants.CENTER);
         button.addActionListener(event -> action.run());
 
         card.add(text, BorderLayout.CENTER);

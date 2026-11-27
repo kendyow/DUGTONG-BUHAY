@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -33,9 +34,15 @@ public class DataStore {
         this.folder = Paths.get(folderName);
     }
 
-    /** True if a previous run already saved data. */
+    /** True if the folder contains any saved application records or credentials. */
     public boolean hasSavedData() {
-        return Files.exists(folder.resolve("hospitals.csv"));
+        for (String fileName : List.of("hospitals.csv", "staff.csv", "admins.csv", "donors.csv",
+                "donations.csv", "requests.csv", "alerted.csv", "forecast.csv", "audit.csv", "accounts.csv")) {
+            if (Files.exists(folder.resolve(fileName))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // =====================================================================
@@ -62,7 +69,14 @@ public class DataStore {
         List<String> lines = new ArrayList<>();
         lines.add(header);
         lines.addAll(rows);
-        Files.write(folder.resolve(fileName), lines, StandardCharsets.UTF_8);
+        Path temporary = Files.createTempFile(folder, "dugtong-", ".tmp");
+        try {
+            Files.write(temporary, lines, StandardCharsets.UTF_8);
+            Files.move(temporary, folder.resolve(fileName),
+                    StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
     }
 
     private void saveHospitals(Registry registry) throws IOException {
@@ -138,7 +152,9 @@ public class DataStore {
         List<String> rows = new ArrayList<>();
         for (String requestId : registry.getAlertedRequestIds()) {
             for (Donor d : registry.getAlerted(requestId)) {
-                rows.add(CsvUtil.join(requestId, d.getId()));
+                if (d.hasConsented()) {
+                    rows.add(CsvUtil.join(requestId, d.getId()));
+                }
             }
         }
         writeFile("alerted.csv", "requestId,donorId", rows);
@@ -170,6 +186,9 @@ public class DataStore {
     // =====================================================================
     public void load(Registry registry) throws DugtongBuhayException {
         try {
+            if (!Files.isRegularFile(folder.resolve("hospitals.csv"))) {
+                throw new DataStorageException("Saved data is incomplete: hospitals.csv is missing or unreadable.");
+            }
             loadHospitals(registry);
             loadStaff(registry);
             loadAdmins(registry);
@@ -210,6 +229,10 @@ public class DataStore {
             Hospital hospital = new Hospital(row.get(0), row.get(1), location);
             for (int i = 0; i < types.length; i++) {
                 int units = Integer.parseInt(row.get(5 + i));
+                if (units < 0) {
+                    throw new IllegalArgumentException("Negative stock for " + hospital.getName()
+                            + " (" + types[i] + ").");
+                }
                 if (units > 0) {
                     hospital.addUnits(types[i], units);
                 }
@@ -238,13 +261,19 @@ public class DataStore {
                     Double.parseDouble(row.get(5)), Double.parseDouble(row.get(6)));
             Donor donor = new Donor(row.get(0), row.get(1), row.get(2),
                     BloodType.fromLabel(row.get(3)), location);
-            if (Boolean.parseBoolean(row.get(7))) {
+            if (parseBoolean(row.get(7), "consent", donor.getId())) {
                 donor.giveConsent();
             }
-            donor.setHealthyToDonate(Boolean.parseBoolean(row.get(8)));
+            donor.setHealthyToDonate(parseBoolean(row.get(8), "health status", donor.getId()));
             donor.restoreReliability(Double.parseDouble(row.get(9)));
             registry.addDonor(donor);
         }
+    }
+
+    private boolean parseBoolean(String value, String field, String donorId) {
+        if ("true".equalsIgnoreCase(value)) return true;
+        if ("false".equalsIgnoreCase(value)) return false;
+        throw new IllegalArgumentException("Invalid " + field + " for donor " + donorId + ".");
     }
 
     private void loadDonations(Registry registry) throws IOException, DugtongBuhayException {
@@ -278,6 +307,9 @@ public class DataStore {
         for (List<String> row : readRows("alerted.csv")) {
             String requestId = row.get(0);
             Donor donor = registry.findDonor(row.get(1));
+            if (!donor.hasConsented()) {
+                continue;
+            }
             List<Donor> waiting = registry.getAlerted(requestId);   // a copy
             waiting.add(donor);
             registry.recordAlerted(requestId, waiting);

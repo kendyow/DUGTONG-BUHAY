@@ -1,6 +1,7 @@
 package gui;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Toolkit;
@@ -40,13 +41,16 @@ public class MainWindow extends JFrame {
             finderPanel.refresh();
         });
 
-        JLabel footer = new JLabel("Privacy: this public view shows hospitals only. "
-                + "No donor information is displayed.");
+        JLabel footer = new JLabel("<html>Classroom simulation. Contact the hospital or emergency services directly. "
+                + "Donor eligibility and transfusion decisions require qualified healthcare professionals.</html>");
         footer.setBorder(new EmptyBorder(4, 10, 6, 10));
 
         setLayout(new BorderLayout());
         RoleDialogs roles = new RoleDialogs(this, registry, store, accounts);
-        JPanel roleBar = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel roleBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+        roleBar.setBackground(new Color(248, 248, 248));
+        roleBar.setBorder(new EmptyBorder(2, 8, 2, 8));
+        roleBar.add(new JLabel("Sign in as"));
         addRoleButton(roleBar, "Hospital Staff", Role.STAFF, roles, finderPanel, stockPanel);
         addRoleButton(roleBar, "Donor", Role.DONOR, roles, finderPanel, stockPanel);
         addRoleButton(roleBar, "Admin", Role.ADMIN, roles, finderPanel, stockPanel);
