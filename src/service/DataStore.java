@@ -28,6 +28,8 @@ import model.UrgencyLevel;
 import model.WholeBlood;
 
 public class DataStore {
+    private static final List<String> DATA_FILES = List.of("hospitals.csv", "staff.csv", "admins.csv",
+            "donors.csv", "donations.csv", "requests.csv", "alerted.csv", "forecast.csv", "audit.csv");
     private final Path folder;
 
     public DataStore(String folderName) {
@@ -36,6 +38,7 @@ public class DataStore {
 
     /** True if the folder contains any saved application records or credentials. */
     public boolean hasSavedData() {
+        if (Files.exists(folder.resolve("pending-save/ready"))) return true;
         for (String fileName : List.of("hospitals.csv", "staff.csv", "admins.csv", "donors.csv",
                 "donations.csv", "requests.csv", "alerted.csv", "forecast.csv", "audit.csv", "accounts.csv")) {
             if (Files.exists(folder.resolve(fileName))) {
@@ -51,18 +54,58 @@ public class DataStore {
     public void save(Registry registry) throws DataStorageException {
         try {
             Files.createDirectories(folder);
-            saveHospitals(registry);
-            saveStaff(registry);
-            saveAdmins(registry);
-            saveDonors(registry);
-            saveDonations(registry);
-            saveRequests(registry);
-            saveAlerted(registry);
-            saveForecast(registry);
-            saveAudit(registry);
+            recoverPendingSave();
+            Path pending = folder.resolve("pending-save");
+            Files.createDirectories(pending);
+            DataStore staged = new DataStore(pending.toString());
+            staged.writeSnapshot(registry);
+            // Publish only after every CSV in the snapshot has been written.
+            Files.writeString(pending.resolve("ready"), "Complete snapshot", StandardCharsets.UTF_8);
+            recoverPendingSave();
         } catch (IOException e) {
             throw new DataStorageException("Could not save data: " + e.getMessage());
         }
+    }
+
+    private void writeSnapshot(Registry registry) throws IOException {
+        saveHospitals(registry);
+        saveStaff(registry);
+        saveAdmins(registry);
+        saveDonors(registry);
+        saveDonations(registry);
+        saveRequests(registry);
+        saveAlerted(registry);
+        saveForecast(registry);
+        saveAudit(registry);
+    }
+
+    /** Replays a complete staged snapshot after an interrupted replacement. */
+    private void recoverPendingSave() throws IOException {
+        Path pending = folder.resolve("pending-save");
+        Path ready = pending.resolve("ready");
+        if (!Files.exists(ready)) return;
+        for (String name : DATA_FILES) {
+            if (!Files.isRegularFile(pending.resolve(name))) {
+                throw new IOException("Incomplete recovery snapshot: " + name);
+            }
+        }
+        for (String name : DATA_FILES) {
+            Path temporary = Files.createTempFile(folder, "dugtong-", ".tmp");
+            try {
+                Files.copy(pending.resolve(name), temporary, StandardCopyOption.REPLACE_EXISTING);
+                Files.move(temporary, folder.resolve(name),
+                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                Files.deleteIfExists(temporary);
+            }
+        }
+        Files.delete(ready);
+        for (String name : DATA_FILES) Files.deleteIfExists(pending.resolve(name));
+        // A crash while staging may leave an unused temporary file.
+        try (var temporaryFiles = Files.newDirectoryStream(pending, "dugtong-*.tmp")) {
+            for (Path temporary : temporaryFiles) Files.deleteIfExists(temporary);
+        }
+        Files.delete(pending);
     }
 
     private void writeFile(String fileName, String header, List<String> rows) throws IOException {
@@ -186,6 +229,7 @@ public class DataStore {
     // =====================================================================
     public void load(Registry registry) throws DugtongBuhayException {
         try {
+            recoverPendingSave();
             if (!Files.isRegularFile(folder.resolve("hospitals.csv"))) {
                 throw new DataStorageException("Saved data is incomplete: hospitals.csv is missing or unreadable.");
             }

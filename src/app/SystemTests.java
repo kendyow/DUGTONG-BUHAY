@@ -463,7 +463,7 @@ public class SystemTests {
         deleteFolder(folder);
 
         Path blockedFolder = Files.createTempDirectory("dugtong-save-failure-");
-        Path blockedDestination = Files.createDirectory(blockedFolder.resolve("hospitals.csv"));
+        Path blockedDestination = Files.createDirectory(blockedFolder.resolve("staff.csv"));
         Path marker = Files.writeString(blockedDestination.resolve("keep.txt"), "keep");
         try {
             DataStore blockedStore = new DataStore(blockedFolder.toString());
@@ -474,10 +474,23 @@ public class SystemTests {
                 check("PS-15 failed replacement removes temporary files",
                         paths.noneMatch(path -> path.getFileName().toString().endsWith(".tmp")));
             }
+            check("PS-22 interrupted save retains a complete recovery snapshot",
+                    Files.exists(blockedFolder.resolve("pending-save/ready")));
+            Files.delete(marker);
+            Files.delete(blockedDestination);
+            Registry recovered = new Registry();
+            new DataStore(blockedFolder.toString()).load(recovered);
+            check("PS-23 restart recovers the pending snapshot",
+                    recovered.getDonors().size() == r1.getDonors().size()
+                            && recovered.getRequests().size() == r1.getRequests().size());
+            check("PS-24 recovery completes and removes the staging directory",
+                    !Files.exists(blockedFolder.resolve("pending-save")));
         } finally {
-            Files.deleteIfExists(marker);
-            Files.deleteIfExists(blockedDestination);
-            Files.deleteIfExists(blockedFolder);
+            try (var paths = Files.walk(blockedFolder)) {
+                for (Path path : paths.sorted(java.util.Comparator.reverseOrder()).toList()) {
+                    Files.deleteIfExists(path);
+                }
+            }
         }
     }
 
