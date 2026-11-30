@@ -114,6 +114,26 @@ public final class EmergencyRequestWorkflowTests {
                     saved.getStatus() == BloodRequest.Status.OPEN
             );
 
+            BloodRequest current = registry.getRequests().stream()
+                    .filter(request -> request.getRequestId().equals(saved.getRequestId()))
+                    .findFirst().orElseThrow();
+            var donor = registry.findDonor("D001");
+            donor.giveConsent();
+            registry.recordAlerted(current.getRequestId(), List.of(donor));
+            registry.recordAlerted("another-request", List.of(donor));
+            int selection = registry.getOpenRequestsFor(current.getHospitalName()).indexOf(current) + 1;
+            runStaffWorkflow(registry, dataStore, accounts, password, null,
+                    List.of("S001", "6", Integer.toString(selection), "0"));
+            check("Fulfilling a request clears its pending invitations",
+                    current.getStatus() == BloodRequest.Status.FULFILLED
+                            && registry.getAlerted(current.getRequestId()).isEmpty());
+            check("Invitations for another request are retained",
+                    registry.getAlerted("another-request").contains(donor));
+            Registry afterFulfillment = new Registry();
+            dataStore.load(afterFulfillment);
+            check("Cleared invitations stay removed after reload",
+                    afterFulfillment.getAlerted(current.getRequestId()).isEmpty());
+
             System.out.println("RESULT: " + passed + " passed");
         } finally {
             Arrays.fill(password, '\0');

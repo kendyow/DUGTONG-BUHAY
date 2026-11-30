@@ -1,12 +1,21 @@
 # DUGTONG-BUHAY UML Class Diagrams
 
-Three diagrams: the domain model, the services, and the exceptions.
+Four diagrams cover the domain model, services, exceptions, and authentication. They show selected fields and methods used to explain the main responsibilities.
 
-## How to turn these into the PNG the guidelines ask for (`docs/UML-Diagram.png`)
+## Exported diagrams
+
+The four diagrams were rendered successfully and visually checked on November 30, 2026. Open the full-size images to read the detailed model and services diagrams.
+
+- [Domain model](./diagrams/UML-Model.png)
+- [Services](./diagrams/UML-Services.png)
+- [Exceptions](./diagrams/UML-Exceptions.png)
+- [Authentication](./diagrams/UML-Authentication.png)
+
+## Exporting the diagrams
 
 1. Go to **https://mermaid.live** in your browser.
 2. Delete the sample code on the left, then paste **one diagram at a time**. Copy only the lines that start with `classDiagram` and stop before the closing three backticks. Do not copy the lines with the backticks or the word `mermaid`.
-3. Click **Actions > PNG** (or *Download PNG*) and save it as `UML-Model.png`, `UML-Services.png`, and `UML-Exceptions.png` in the `docs/` folder.
+3. Export each diagram as a PNG into the `docs/diagrams/` folder, using `UML-Model.png`, `UML-Services.png`, `UML-Exceptions.png`, and `UML-Authentication.png`.
 4. Optional: in VS Code, install the extension **Markdown Preview Mermaid Support**, then press `Ctrl+Shift+V` on this file to preview the diagrams.
 
 Legend: `<|--` inheritance, `<|..` implements an interface, `o--` has a collection of, `-->` uses or has, `..>` depends on.
@@ -24,6 +33,10 @@ classDiagram
         -String id
         -String name
         -String contactNumber
+        -boolean accountActive
+        +isAccountActive() boolean
+        +activateAccount()
+        +deactivateAccount()
         +getRole() String
         +canPostRequests() boolean
     }
@@ -192,6 +205,10 @@ classDiagram
         +addDonor(Donor)
         +findDonor(String) Donor
         +findStaff(String) HospitalStaff
+        +updateDonorProfile(Donor, String, String)
+        +nextDonorId() String
+        +removePendingAlerts(Donor)
+        +clearPendingAlerts(String)
     }
     class AuditLog {
         +record(String, String)
@@ -201,6 +218,8 @@ classDiagram
         +save(Registry)
         +load(Registry)
         +hasSavedData() boolean
+        -writeSnapshot(Registry)
+        -recoverPendingSave()
     }
     class CsvUtil {
         +escape(String) String
@@ -254,3 +273,42 @@ classDiagram
     DugtongBuhayException <|-- NoMatchFoundException
     DugtongBuhayException <|-- DataStorageException
 ```
+
+## 4. Authentication
+
+```mermaid
+classDiagram
+    direction TB
+    class AccountAccess {
+        +login(String, char[]) Optional
+        +enroll(String, char[])
+        +changePassword(String, char[], char[]) boolean
+        +deactivate(String, char[]) boolean
+        +setAccountActive(String, char[], String, boolean) boolean
+    }
+    class AccountStore {
+        +load(Iterable) Map
+        +save(Map)
+    }
+    class AuthService {
+        +login(String, char[]) Optional
+    }
+    class PasswordHasher {
+        +hash(char[]) String
+        +verify(char[], String) boolean
+    }
+    ConsoleMenu --> AccountAccess
+    AccountAccess --> Registry
+    AccountAccess --> AccountStore
+    AccountAccess --> AuthService
+    AccountAccess ..> PasswordHasher
+    AuthService ..> PasswordHasher
+    AccountStore ..> User
+    AccountStore ..> CsvUtil
+```
+
+The menu delegates account operations to `AccountAccess`. That class connects the user profiles in `Registry` with credential storage and password verification. Account deactivation also clears the donor's consent and pending invitations.
+
+### Explaining save recovery
+
+`DataStore.save` prepares all application CSV files in a staging directory. After they are complete, a marker permits replacement of the active files. `recoverPendingSave` finishes a marked snapshot during startup or before another save. Credentials use `AccountStore` separately. This recovery design assumes one running application per data directory.

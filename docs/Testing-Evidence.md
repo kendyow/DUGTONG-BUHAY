@@ -2,10 +2,10 @@
 
 Group 14 | OOP 101 | Tested by: ____________________ | Date: ____________________
 
-## Part A. Automated tests (`src/app/SystemTests.java`)
+## Part A. Automated tests (`tests/app/SystemTests.java`)
 
-**How to run:** open `SystemTests.java` in VS Code and click **Run** above `main`.
-**Expected last line:** `RESULT: 75 passed, 0 failed`
+**How to run** — Compile both source folders using the README testing instructions, then run `java -cp bin app.SystemTests`. In VS Code, add `src` and `tests` as Java source paths before running the test class.
+**Expected last line:** `RESULT: 100 passed, 0 failed`
 
 Take a screenshot of the full output and save it as `screenshots/08-automated-tests.png`.
 
@@ -14,15 +14,15 @@ Take a screenshot of the full output and save it as `screenshots/08-automated-te
 | Blood types | BT-01 to BT-05 | Compatibility rules, case-insensitive parsing, invalid type rejected |
 | Validation | VA-01 to VA-09 | Location bounds, phone format, empty name, `InputReader` parsing rules |
 | Eligibility | EL-01 to EL-10 | Waiting periods per donation type, unhealthy donor, future date rejected, read-only history, consent off by default |
-| Requests | RQ-01 to RQ-07 | Units limits, open and fulfilled status, double fulfill rejected, urgency radius, who may post requests |
-| Matching | MT-01 to MT-12 | Screening filters, three ranking strategies, alerts, privacy of alert text, reliability changes, closed request rejected |
+| Requests | RQ-01 to RQ-14 | Units limits, required fields, restored records, request status, urgency radius, and who may post requests |
+| Matching | MT-01 to MT-17 | Screening, ranking, alert privacy, reliability, withdrawn consent, hospital ownership, and closed requests |
 | Stock and forecast | ST-01 to ST-08, FN-01 to FN-03, FC-01 to FC-07 | Stock status, compatible units, insufficient stock, nearest hospital search, moving average and holiday factor |
 | CSV | CSV-01 to CSV-03 | Comma and quote handling, round trip, empty fields |
-| Persistence and registry | PS-01 to PS-11 | Save then load keeps donors, stock, reliability, consent, donations, and requests. Duplicate and unknown records rejected |
+| Persistence and registry | PS-01 to PS-24 | Save then load keeps donors, stock, reliability, consent, donations, and requests. Duplicate and unknown records rejected |
 
 ## Part B. Manual test cases (console menu)
 
-Before testing, delete the `data/` folder so the sample data is fresh. Fill in **Actual result** and **Pass/Fail** while you run each case, and attach a screenshot for each.
+Use a separate demonstration copy of the project with fresh sample data. Set up the sample account passwords before testing. The numbered steps below are historical examples. Follow the current menu labels and sign-in prompts. Fill in **Actual result** and **Pass/Fail** while you run each case, and attach a screenshot for each.
 
 | ID | Role | Steps (what you type) | Expected result | Actual result | Pass/Fail | Screenshot |
 |---|---|---|---|---|---|---|
@@ -47,7 +47,7 @@ Before testing, delete the `data/` folder so the sample data is fresh. Fill in *
 | M-19 | Persistence | Register a donor, exit, run again, log in as that donor | Donor is still there and the first line says `Loaded saved data` | | | |
 | M-20 | Persistence | Change a blood type in `data/donors.csv` to `XX`, run | `Saved data looks corrupted: Invalid blood type: XX` and the program stops | | | |
 
-## Part C. Screenshot checklist
+## Part C. Optional screenshots to capture
 
 - [ ] `01-main-menu.png`
 - [ ] `02-public-search.png`
@@ -62,7 +62,28 @@ Before testing, delete the `data/` folder so the sample data is fresh. Fill in *
 
 | Measure | Result |
 |---|---|
-| Automated checks passed | ___ / 75 |
+| Automated checks passed | ___ / 100 |
 | Manual cases passed | ___ / 20 |
 | Defects found and fixed | |
-| Known limitations | See README, section 12 |
+| Known limitations | See the README limitations section |
+
+
+## Latest verification
+
+On November 30, 2026, separate runs passed 100 system checks and 9 emergency workflow checks. Earlier runs passed 23 account deactivation checks, 3 donor profile checks, and 7 sign-in checks. The user reported successful stock, staff, and donor walkthroughs. Blank manual-test fields above remain available for the team to record a formal run.
+
+Additional runnable checks include `app.AccountDeactivationTests`, `app.DonorProfileTests`, `app.LoginIntegrationTests`, `app.PasswordHasherTests`, `app.StaffAccountTests`, `app.StaffSetupRecoveryTests`, `app.RequestHistoryIntegrationTests`, `app.RequestHistoryPanelTests`, and `app.FinderPanelTests`. Run them with `java -cp bin` followed by the class name.
+
+## Historical persistence evidence
+
+All five checks passed using Java 21. Each restart launched a fresh JVM. The application ran in an isolated working directory, and the evidence images show excerpts from the captured console and CSV output.
+
+| # | Test | Steps | Expected | Actual | Result |
+|---|---|---|---|---|---|
+| 1 | First run | Launch with no test data | First-run message and nine CSV files | All nine files were created. Sample donor values matched, and Lea Garcia's donation was dated ten days before the run. | [Pass](../screenshots/tests/first-run.png) |
+| 2 | Donor persistence | Register D009, give consent, restart, and open the profile | Quoted comma in CSV and full name after restart | The CSV quoted Dela Cruz, Juan Jr. The restarted profile showed the full name and consent as YES. | [Pass](../screenshots/tests/donor-persistence.png) |
+| 3 | Request and alert persistence | Post REQ-001, restart, accept Maria's reply, and post again | Open request and pending alerts restored. New request uses REQ-002. | REQ-001 reopened with D002 and D009 waiting. Maria's acceptance appeared in the inbox. The next request was REQ-002. | [Pass](../screenshots/tests/request-persistence.png) |
+| 4 | Corruption detection | Try blood type XX and latitude abc, then restore the CSV | Startup reports corruption and leaves the CSV intact. Restored data loads. | Both variants stopped before the menu. The donor CSV hash stayed the same during each failed launch. Startup succeeded after restoration. | [Pass](../screenshots/tests/corruption-detection.png) |
+| 5 | CSV round trip | Run CsvTest with a comma and embedded quotes | CSV quotes both fields and parsing recovers four values | Both output lines matched the expected round trip. | [Pass](../screenshots/tests/csv-round-trip.png) |
+
+After separating the source folders, application-only compilation and combined application/test compilation succeeded with Java 17. All 14 automated test entry points and the CSV example completed successfully in an isolated temporary directory. This includes 100 system checks and 9 emergency workflow checks. Test file hashes matched their committed contents after relocation.

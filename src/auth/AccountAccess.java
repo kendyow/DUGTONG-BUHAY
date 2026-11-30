@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import model.User;
+import model.Donor;
 import service.Registry;
 
 /** Connects stored credentials to the profiles available in the current application run. */
@@ -22,7 +23,12 @@ public final class AccountAccess {
         Map<User, String> records = store.load(profiles());
         for (var entry : records.entrySet()) {
             if (entry.getValue().startsWith(AccountStore.DEACTIVATED)) {
-                entry.getKey().deactivateAccount();
+                deactivateProfile(entry.getKey());
+            }
+        }
+        for (Donor donor : registry.getDonors()) {
+            if (!donor.hasConsented()) {
+                registry.removePendingAlerts(donor);
             }
         }
         auth = new AuthService(records);
@@ -50,7 +56,7 @@ public final class AccountAccess {
         records.put(user, AccountStore.DEACTIVATED + records.get(user));
         AuthService updated = new AuthService(records);
         store.save(records);
-        user.deactivateAccount();
+        deactivateProfile(user);
         auth = updated;
         return true;
     }
@@ -85,10 +91,19 @@ public final class AccountAccess {
         if (active) {
             target.activateAccount();
         } else {
-            target.deactivateAccount();
+            deactivateProfile(target);
         }
         auth = updated;
         return true;
+    }
+
+    private void deactivateProfile(User user) {
+        user.deactivateAccount();
+        if (user instanceof Donor) {
+            Donor donor = (Donor) user;
+            donor.withdrawConsent();
+            registry.removePendingAlerts(donor);
+        }
     }
 
     /** Verifies the current password and atomically stores a replacement. */

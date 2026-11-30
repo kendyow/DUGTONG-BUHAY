@@ -300,7 +300,7 @@ public class ConsoleMenu {
             registry.getAuditLog().record(staff.getId(),
                     "Alerted donor " + d.getId() + " for " + request.getRequestId());
         }
-        out.println("Alerts sent to " + alerted.size() + " donor(s).");
+        out.println("Simulated in-app alerts added for " + alerted.size() + " donor(s).");
     }
 
     private UrgencyLevel chooseUrgency() {
@@ -344,9 +344,10 @@ public class ConsoleMenu {
     private void recordReply(HospitalStaff staff, Hospital hospital) throws DugtongBuhayException {
         BloodRequest request = pickOpenRequest(hospital);
         List<Donor> waiting = registry.getAlerted(request.getRequestId());
+        waiting.removeIf(donor -> !donor.hasConsented());
         if (waiting.isEmpty()) {
             throw new RecordNotFoundException(
-                    "No donors are waiting to reply to " + request.getRequestId() + ".");
+                    "No consenting donors are waiting to reply to " + request.getRequestId() + ".");
         }
         out.println("Donors who were alerted:");
         for (int i = 0; i < waiting.size(); i++) {
@@ -369,6 +370,7 @@ public class ConsoleMenu {
     private void fulfillRequest(HospitalStaff staff, Hospital hospital) throws RecordNotFoundException {
         BloodRequest request = pickOpenRequest(hospital);
         request.fulfill();
+        registry.clearPendingAlerts(request.getRequestId());
         registry.getAuditLog().record(staff.getId(), "Fulfilled " + request.getRequestId());
         out.println(request.getRequestId() + " is now " + request.getStatus() + ".");
     }
@@ -376,6 +378,7 @@ public class ConsoleMenu {
     private void showForecast(Hospital hospital) {
         Month month = LocalDate.now().getMonth();
         out.println("\nSHORTAGE FORECAST for " + month + " (" + hospital.getName() + ")");
+        out.println("Uses shared weekly history and seasonal simulation assumptions.");
         for (BloodType t : BloodType.values()) {
             out.printf("%-4s now %3d | projected %6.1f | %s%n", t, hospital.getUnits(t),
                     registry.getForecast().projectedStock(hospital, t, month),
@@ -431,6 +434,7 @@ public class ConsoleMenu {
                         break;
                     case 3:
                         donor.withdrawConsent();
+                        registry.removePendingAlerts(donor);
                         registry.getAuditLog().record(donor.getId(), "Withdrew consent");
                         out.println("Consent withdrawn. You will not receive alerts.");
                         break;
@@ -569,8 +573,9 @@ public class ConsoleMenu {
             out.println("6. Deactivate my account");
             out.println("7. Deactivate or restore an account");
             out.println("8. Create a hospital staff account");
+            out.println("9. Complete staff password setup");
             out.println("0. Back");
-            int choice = in.readInt("Choose: ", 0, 8);
+            int choice = in.readInt("Choose: ", 0, 9);
             try {
                 switch (choice) {
                     case 1: listDonors(); break;
@@ -581,6 +586,7 @@ public class ConsoleMenu {
                     case 6: back = deactivateAccount(admin.getId()); break;
                     case 7: manageAccountStatus(admin); break;
                     case 8: createStaffAccount(admin); break;
+                    case 9: completeStaffSetup(admin); break;
                     default: back = true;
                 }
             } catch (DugtongBuhayException | IllegalArgumentException | IllegalStateException e) {
@@ -588,6 +594,30 @@ public class ConsoleMenu {
             } finally {
                 autosave();
             }
+        }
+    }
+
+    private void completeStaffSetup(Admin admin) throws DugtongBuhayException {
+        String staffId = in.readText("Existing staff account ID: ");
+        HospitalStaff staff = registry.findStaff(staffId);
+        char[] adminPassword = in.readPassword("Your administrator password: ");
+        try {
+            if (accounts.login(admin.getId(), adminPassword).filter(login -> "Admin".equals(login.role())).isEmpty()) {
+                out.println("Administrator verification failed.");
+                return;
+            }
+        } finally {
+            Arrays.fill(adminPassword, '\0');
+        }
+        char[] staffPassword = in.readNewPassword();
+        try {
+            accounts.enroll(staff.getId(), staffPassword);
+            registry.getAuditLog().record(admin.getId(), "Completed staff account setup " + staff.getId());
+            out.println("Staff account setup completed: " + staff.getId() + ".");
+        } catch (IOException e) {
+            throw new DataStorageException("Could not save staff credentials: " + e.getMessage());
+        } finally {
+            Arrays.fill(staffPassword, '\0');
         }
     }
 
@@ -702,6 +732,7 @@ public class ConsoleMenu {
     private void withdrawConsentFor(Admin admin) throws RecordNotFoundException {
         Donor donor = registry.findDonor(in.readText("Donor ID: "));
         admin.forceWithdrawConsent(donor);
+        registry.removePendingAlerts(donor);
         registry.getAuditLog().record(admin.getId(), "Withdrew consent of " + donor.getId());
         out.println("Consent withdrawn for " + donor.getName() + ".");
     }

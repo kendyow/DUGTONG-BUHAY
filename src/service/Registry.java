@@ -16,9 +16,6 @@ import model.Donor;
 import model.Hospital;
 import model.HospitalStaff;
 
-import java.util.LinkedHashSet;
-import java.util.Set;
-
 public class Registry {
     private final List<Donor> donors = new ArrayList<>();
     private final List<Hospital> hospitals = new ArrayList<>();
@@ -31,10 +28,8 @@ public class Registry {
 
     // ---------- adding ----------
     public void addDonor(Donor donor) throws DuplicateRecordException {
+        checkAccountId(donor.getId());
         for (Donor d : donors) {
-            if (d.getId().equalsIgnoreCase(donor.getId())) {
-                throw new DuplicateRecordException("Donor ID " + donor.getId() + " already exists.");
-            }
             if (d.getContactNumber().equals(donor.getContactNumber())) {
                 throw new DuplicateRecordException("A donor with this mobile number is already registered.");
             }
@@ -72,21 +67,25 @@ public class Registry {
     }
 
     public void addStaff(HospitalStaff member) throws DuplicateRecordException {
-        for (HospitalStaff s : staff) {
-            if (s.getId().equalsIgnoreCase(member.getId())) {
-                throw new DuplicateRecordException("Staff ID " + member.getId() + " already exists.");
-            }
-        }
+        checkAccountId(member.getId());
         staff.add(member);
     }
 
     public void addAdmin(Admin admin) throws DuplicateRecordException {
-        for (Admin a : admins) {
-            if (a.getId().equalsIgnoreCase(admin.getId())) {
-                throw new DuplicateRecordException("Admin ID " + admin.getId() + " already exists.");
-            }
-        }
+        checkAccountId(admin.getId());
         admins.add(admin);
+    }
+
+    private void checkAccountId(String id) throws DuplicateRecordException {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("Account ID is required.");
+        }
+        String candidate = id.strip();
+        if (donors.stream().anyMatch(user -> user.getId().strip().equalsIgnoreCase(candidate))
+                || staff.stream().anyMatch(user -> user.getId().strip().equalsIgnoreCase(candidate))
+                || admins.stream().anyMatch(user -> user.getId().strip().equalsIgnoreCase(candidate))) {
+            throw new DuplicateRecordException("Account ID " + id + " already exists.");
+        }
     }
 
     public void addRequest(BloodRequest request) {
@@ -154,7 +153,17 @@ public class Registry {
     }
 
     public String nextDonorId() {
-        return String.format("D%03d", donors.size() + 1);
+        int number = donors.size() + 1;
+        while (true) {
+            String candidate = String.format("D%03d", number);
+            boolean inUse = donors.stream().anyMatch(user -> user.getId().strip().equalsIgnoreCase(candidate))
+                    || staff.stream().anyMatch(user -> user.getId().strip().equalsIgnoreCase(candidate))
+                    || admins.stream().anyMatch(user -> user.getId().strip().equalsIgnoreCase(candidate));
+            if (!inUse) {
+                return candidate;
+            }
+            number++;
+        }
     }
 
     // ---------- who has been alerted and has not replied yet ----------
@@ -171,6 +180,18 @@ public class Registry {
         List<Donor> list = alerted.get(requestId);
         if (list != null) {
             list.remove(donor);
+        }
+    }
+
+    /** Clears invitations awaiting a response for a completed request. */
+    public void clearPendingAlerts(String requestId) {
+        alerted.remove(requestId);
+    }
+
+    /** Removes a donor's pending invitations across all requests. */
+    public void removePendingAlerts(Donor donor) {
+        for (List<Donor> waiting : alerted.values()) {
+            waiting.remove(donor);
         }
     }
 
