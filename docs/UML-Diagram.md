@@ -6,16 +6,16 @@ Four diagrams cover the domain model, services, exceptions, and authentication. 
 
 The four diagrams were rendered successfully and visually checked on November 30, 2026. Open the full-size images to read the detailed model and services diagrams.
 
-- [Domain model](./UML-Model.png)
-- [Services](./UML-Services.png)
-- [Exceptions](./UML-Exceptions.png)
-- [Authentication](./UML-Authentication.png)
+- [Domain model](./diagrams/UML-Model.png)
+- [Services](./diagrams/UML-Services.png)
+- [Exceptions](./diagrams/UML-Exceptions.png)
+- [Authentication](./diagrams/UML-Authentication.png)
 
-## How to turn these into the PNG the guidelines ask for (`docs/UML-Diagram.png`)
+## Exporting the diagrams
 
 1. Go to **https://mermaid.live** in your browser.
 2. Delete the sample code on the left, then paste **one diagram at a time**. Copy only the lines that start with `classDiagram` and stop before the closing three backticks. Do not copy the lines with the backticks or the word `mermaid`.
-3. Export each diagram as a PNG into the `docs/` folder, using `UML-Model.png`, `UML-Services.png`, `UML-Exceptions.png`, and `UML-Authentication.png`.
+3. Export each diagram as a PNG into the `docs/diagrams/` folder, using `UML-Model.png`, `UML-Services.png`, `UML-Exceptions.png`, and `UML-Authentication.png`.
 4. Optional: in VS Code, install the extension **Markdown Preview Mermaid Support**, then press `Ctrl+Shift+V` on this file to preview the diagrams.
 
 Legend: `<|--` inheritance, `<|..` implements an interface, `o--` has a collection of, `-->` uses or has, `..>` depends on.
