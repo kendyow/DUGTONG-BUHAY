@@ -166,8 +166,8 @@ These repository screenshots illustrate the interface. Compare them with the cur
 | Member | Role | Recorded areas of contribution |
 | --- | --- | --- |
 | Pasamba, Carl Kendy Vincent A. | Team leader and main programmer | Core Java application and Swing integration |
-| Cadelino, John Andrei | UI/UX design | Menu design, screen flow, and status colors |
-| Faltado, Rosceth | Documentation | README, test cases, screenshots, and CSV tests |
+| Faltado, Rosceth | UI/UX design | Menu design, screen flow, and status colors |
+| Cadelino, John Andrei | Documentation | README, test cases, screenshots, and CSV tests |
 
 The repository history records individual changes. Each member should be able to explain their work and the main application flow.
 
