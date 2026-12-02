@@ -9,7 +9,6 @@ import java.util.Map;
 
 import model.BloodType;
 import model.Hospital;
-import java.util.Collections;
 
 public class StockForecast {
     private static final int WINDOW_WEEKS = 3;
@@ -35,7 +34,7 @@ public class StockForecast {
     }
 
     public List<Integer> getUsageHistory(BloodType type) {
-    return Collections.unmodifiableList(weeklyUsage.get(type));
+        return Collections.unmodifiableList(weeklyUsage.get(type));
     }
 
     public List<Integer> getReceivedHistory(BloodType type) {
@@ -55,7 +54,7 @@ public class StockForecast {
         return sum / count;
     }
 
-    /** Fewer donors come forward in holiday months (Dec, Jan, Apr). */
+    /** Applies the simulation's assumed holiday adjustment (Dec, Jan, Apr). */
     public double seasonFactor(Month month) {
         switch (month) {
             case DECEMBER:

@@ -46,6 +46,7 @@ public class StockPanel extends JPanel {
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
         top.add(new JLabel("Hospital:"));
         top.add(hospitalBox);
+        top.add(new JLabel("Stock shown is last reported."));
         add(top, BorderLayout.NORTH);
 
         table.setRowHeight(28);
@@ -65,7 +66,8 @@ public class StockPanel extends JPanel {
         JPanel bottom = new JPanel(new BorderLayout(0, 6));
         bottom.add(summaryLabel, BorderLayout.NORTH);
         bottom.add(new JLabel("<html><i>OK: more than 10 units. LOW: 4 to 10. CRITICAL: 1 to 3. OUT: 0. "
-                + "Hospital staff can update stock from the Hospital Staff menu.</i></html>"),
+                + "Hospital staff can update stock from the Hospital Staff menu.<br>"
+                + "Forecasts use shared weekly history and seasonal simulation assumptions.</i></html>"),
                 BorderLayout.CENTER);
         add(bottom, BorderLayout.SOUTH);
 
