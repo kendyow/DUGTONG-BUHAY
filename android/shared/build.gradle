@@ -1,5 +1,5 @@
-// Plain Java module that reuses the desktop project's code without copying it.
-// Only the packages without Swing are included: model, service, auth and exception.
+// Plain Java module that reuses the project's shared code in ../../src without copying it.
+// Only these packages are included: model, service, auth and exception (not the console app).
 plugins {
     id 'java-library'
 }

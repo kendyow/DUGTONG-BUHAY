@@ -265,7 +265,7 @@ public final class Ui {
         void selected(BloodType type);
     }
 
-    /** Colours a pill according to the stock status, like the desktop stock board. */
+    /** Colours a pill according to the stock status (OK, low, critical, out). */
     public static void styleStatus(TextView pill, Hospital.StockStatus status) {
         Context context = pill.getContext();
         int background;

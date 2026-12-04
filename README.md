@@ -21,7 +21,7 @@ DUGTONG-BUHAY is an **Android app written in Java** for coordinating blood reque
 
 The app has four main tabs (**Home**, **Find blood**, **Stock** and **Sign in**) and a separate screen for each role: donor, hospital staff and administrator.
 
-Its object-oriented core is the `model`, `service`, `auth` and `exception` packages in [src/](src/). The Android project compiles these packages directly instead of copying them. The team's earlier **desktop (Java Swing) and console versions** use the same core and remain in the repository, so the rules for compatibility, eligibility, matching, storage and passwords are identical in every version.
+Its object-oriented core is the `model`, `service`, `auth` and `exception` packages in [src/](src/). The Android project compiles these packages directly instead of copying them. A **console version** in [src/app/](src/app/) uses the same core. It runs the same workflows from the command line and is what the automated tests use, so the rules for compatibility, eligibility, matching, storage and passwords are tested once and identical in both. (An earlier Java Swing desktop interface was retired in favour of the Android app; it remains in the Git history.)
 
 > This is a classroom simulation with simplified compatibility and eligibility rules. Hospitals and qualified healthcare professionals must confirm availability, donor eligibility and transfusion suitability. In an emergency, contact the hospital or emergency services directly.
 
@@ -51,7 +51,7 @@ To develop an object-oriented Java application that helps hospitals find compati
 5. Let donors answer requests directly and notify hospital staff of each acceptance or decline.
 6. Protect accounts with hashed passwords, role-based sign-in and account deactivation.
 7. Preserve records between sessions using CSV files with recovery after an interrupted save.
-8. Deliver the system as an Android app while reusing the same object-oriented core as the earlier desktop and console versions.
+8. Deliver the system as an Android app that reuses the same tested object-oriented core as the console version.
 
 ## Target users
 
@@ -96,13 +96,12 @@ To develop an object-oriented Java application that helps hospitals find compati
 
 | Technology | Use |
 | --- | --- |
-| Java 17 | Language for the Android app, the shared core and the earlier desktop version |
+| Java 17 | Language for the Android app, the shared core and the console version |
 | Android SDK (Android 8.0 / API 26 and newer) | The app's interface, using Android framework widgets only (no AndroidX) |
 | Android Studio and Gradle | Building and running the app (Android Gradle Plugin 8.7.3, Gradle 8.11.1, compile SDK 35) |
 | Java standard library | Collections, `java.time`, `java.nio.file` for CSV storage, `javax.crypto` for password hashing. No third-party libraries |
-| Java Swing | Earlier desktop version |
 | Git and GitHub | Version control, branches, pull requests and collaboration |
-| VS Code with the Extension Pack for Java | Optional editor for the desktop and console versions |
+| VS Code with the Extension Pack for Java | Optional editor for the console version and the tests |
 | Mermaid | UML class diagrams in [docs/UML-Diagram.md](docs/UML-Diagram.md) |
 | OpenStreetMap | Map and road-direction links opened in the browser |
 
@@ -110,7 +109,7 @@ To develop an object-oriented Java application that helps hospitals find compati
 
 | Member | GitHub | Role | Recorded areas of contribution |
 | --- | --- | --- | --- |
-| Pasamba, Carl Kendy Vincent A. | [kendyow](https://github.com/kendyow) | Team leader and main programmer | Core Java application and Swing integration |
+| Pasamba, Carl Kendy Vincent A. | [kendyow](https://github.com/kendyow) | Team leader and main programmer | Core Java application, shared classes and the earlier Swing interface |
 | Faltado, Rosceth | [roscethf](https://github.com/roscethf) | UI/UX design | Menu design, screen flow, and status colors |
 | Cadelino, John Andrei | [cadelinodrei](https://github.com/cadelinodrei) | Documentation | README, test cases, screenshots, and CSV tests |
 
@@ -150,9 +149,9 @@ See the [UML class diagrams](docs/UML-Diagram.md) for the domain model, services
 
 If Sync fails with `Unsupported class file major version 69`, your Android Studio is running Gradle on Java 25. Open **Settings → Build, Execution, Deployment → Build Tools → Gradle**, set **Gradle JDK** to a Java 21 JDK (**Download JDK… → Version 21** if none is listed), then sync again. See [android/README.md](android/README.md) for more details, including building from VS Code's terminal.
 
-### Earlier desktop and console versions
+### Console version
 
-Run these commands from the repository folder that contains this README, so the program uses the local `data/` folder.
+The console version runs the same workflows with numbered menus. Run these commands from the repository folder that contains this README, so the program uses the local `data/` folder.
 
 **Windows PowerShell**
 
@@ -160,17 +159,17 @@ Run these commands from the repository folder that contains this README, so the 
 $sources = @(Get-ChildItem src -Recurse -Filter '*.java' | ForEach-Object { $_.FullName })
 javac --release 17 -encoding UTF-8 -d bin $sources
 # Continue after compilation succeeds.
-java -cp bin app.GuiMain
+java -cp bin app.Main
 ```
 
 **macOS or Linux**
 
 ```sh
 find src -name '*.java' -print0 | xargs -0 javac --release 17 -encoding UTF-8 -d bin
-java -cp bin app.GuiMain
+java -cp bin app.Main
 ```
 
-For the console version, run `java -cp bin app.Main`. In VS Code, open [GuiMain.java](src/app/GuiMain.java) and select **Run** above `main`.
+In VS Code, open [Main.java](src/app/Main.java) and select **Run** above `main`.
 
 ### Accounts and sample data
 
@@ -185,9 +184,9 @@ The first run creates sample records. Public search and the stock board work imm
 Sample accounts start without a password. Passwords need at least 15 characters.
 
 - **Android:** **Sign in → First-time setup → Set up an account**, then choose the matching role before signing in.
-- **Earlier desktop version:** `java -cp bin app.GuiMain --setup-account A001` (replace the ID as needed).
+- **Console:** `java -cp bin app.Main --setup-account A001` (replace the ID as needed).
 
-The phone keeps its records in the app's private storage, and the earlier desktop version keeps its own in the local `data/` folder. The two do not share data. The `data/` folder contains personal records and password hashes and is excluded from Git.
+The phone keeps its records in the app's private storage, and the console version keeps its own in the local `data/` folder. The two do not share data. The `data/` folder contains personal records and password hashes and is excluded from Git.
 
 ## Sample screenshots
 
@@ -206,11 +205,10 @@ The home screen shows live totals and the main actions, with the Home, Find bloo
 | [src/service/](src/service/) | Registry, matching, searching, forecasting and CSV storage (shared) |
 | [src/auth/](src/auth/) | Password hashing, sign-in, credentials and account status (shared) |
 | [src/exception/](src/exception/) | Specific errors handled by the application (shared) |
-| [src/app/](src/app/) | Earlier desktop and console version: entry points, role menus and input handling |
-| [src/gui/](src/gui/) | Earlier desktop version: Swing windows, forms, dashboard, map and tables |
+| [src/app/](src/app/) | Console version: entry point, role menus and input handling (also used by the automated tests) |
 | [tests/app/](tests/app/) | Runnable automated checks and a CSV test example |
 | [docs/](docs/) | UML diagrams and testing evidence |
-| [screenshots/](screenshots/) | Android screenshots, earlier desktop screenshots and historical test images |
+| [screenshots/](screenshots/) | Android screenshots and historical test images |
 
 For study, start with [User](src/model/User.java), [Donor](src/model/Donor.java) and [BloodRequest](src/model/BloodRequest.java). Then read [Registry](src/service/Registry.java) and [MatchingService](src/service/MatchingService.java). Follow a user action on Android from [MainActivity](android/app/src/main/java/com/group14/dugtongbuhay/MainActivity.java) through [RoleActivity](android/app/src/main/java/com/group14/dugtongbuhay/RoleActivity.java) into [StaffActivity](android/app/src/main/java/com/group14/dugtongbuhay/StaffActivity.java) and [DonorActivity](android/app/src/main/java/com/group14/dugtongbuhay/DonorActivity.java). Finally, study [AppCore](android/app/src/main/java/com/group14/dugtongbuhay/AppCore.java), [DataStore](src/service/DataStore.java) and [AccountAccess](src/auth/AccountAccess.java).
 
@@ -225,7 +223,7 @@ For study, start with [User](src/model/User.java), [Donor](src/model/Donor.java)
 | Records and storage | Registry, DataStore, CsvUtil, SampleData, AuditLog |
 | Forecasting | StockForecast |
 
-The app saves these CSV files in its private storage on the phone (and the desktop version in `data/`):
+The app saves these CSV files in its private storage on the phone (and the console version in `data/`):
 
 | File | Stored information |
 | --- | --- |
@@ -252,7 +250,7 @@ java -cp bin app.EmergencyRequestWorkflowTests
 
 On macOS or Linux, compile with `find src tests -name '*.java' -print0 | xargs -0 javac --release 17 -encoding UTF-8 -d bin`. In VS Code, include both `src` and `tests` in the Java source paths.
 
-These checks test the shared rules the Android app uses. On December 4, 2026, after the shared code was adapted for Android, all 14 test classes passed again, including 100 system checks and 9 emergency workflow checks. The Android app was then built in Android Studio and run on a Pixel 8 emulator, and a crash found during that testing was fixed. See [Testing Evidence](docs/Testing-Evidence.md) for all test classes, manual test cases, the Android checks and the defects found.
+These checks test the shared rules the Android app uses. On December 4, 2026, after the shared code was adapted for Android, all automated tests passed again, including 100 system checks and 9 emergency workflow checks. The Android app was then built in Android Studio and run on a Pixel 8 emulator, and a crash found during that testing was fixed. See [Testing Evidence](docs/Testing-Evidence.md) for all test classes, manual test cases, the Android checks and the defects found.
 
 ## Known limitations
 
@@ -263,15 +261,15 @@ These checks test the shared rules the Android app uses. On December 4, 2026, af
 - The app needs Android 8.0 or newer. Newer Android Studio versions need the Gradle JDK set to Java 21, as described above.
 - Signing in takes a few seconds on a phone because of the strong password hashing.
 - Alert messages are kept only while the app runs. Pending requests and donor replies are saved and rebuilt after a restart.
-- The phone app and the earlier desktop version keep separate records and do not synchronize. In the desktop version, staff record donor replies themselves.
+- The phone app and the console version keep separate records and do not synchronize. In the console version, staff record donor replies themselves.
 - The forecast uses shared historical samples and an assumed holiday factor.
-- The earlier desktop version's role workflows use numbered dialogs.
+- The console version uses numbered menus and is meant for testing and demonstration.
 - CSV records are plain text. Passwords are hashed, but access to the device or folder must still be controlled.
 - Use one running application per data folder. Sudden power loss can still affect the latest changes.
 
 ## Future improvements
 
-- A shared, secured online database so the phone app and any desktop version use the same records.
+- A shared, secured online database so several phones (and other clients) use the same records.
 - Real notifications (SMS or push) delivered to each donor's and hospital's own device.
 - Road-route distances and travel times instead of straight-line estimates.
 - Hospital-specific forecast data.
@@ -284,7 +282,7 @@ These would need additional design, testing and coordination with hospitals and 
 
 | Contributor | Contribution |
 | --- | --- |
-| Pasamba, Carl Kendy Vincent A. ([kendyow](https://github.com/kendyow)) | Core application, Swing interface, integration and most commits |
+| Pasamba, Carl Kendy Vincent A. ([kendyow](https://github.com/kendyow)) | Core application, shared classes, the earlier Swing interface, integration and most commits |
 | Faltado, Rosceth ([roscethf](https://github.com/roscethf)) | UI/UX design, screen flow and status colors |
 | Cadelino, John Andrei ([cadelinodrei](https://github.com/cadelinodrei)) | Documentation, test cases, screenshots and CSV tests |
 

@@ -34,7 +34,7 @@ import model.Location;
 import service.HospitalFinder;
 import service.PlaceCatalog;
 
-/** Public screens (home, hospital search, stock board) and sign-in, like the desktop MainWindow. */
+/** Public screens (home, hospital search, stock board) and sign-in. */
 public class MainActivity extends Activity {
 
     private static final String STATE_TAB = "tab";
@@ -204,7 +204,7 @@ public class MainActivity extends Activity {
     }
 
     // =====================================================================
-    //  Find blood nearby (same search as the desktop FinderPanel)
+    //  Find blood nearby (same search as ConsoleMenu.publicSearch)
     // =====================================================================
 
     private void buildFind() {
@@ -418,7 +418,7 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** Same as "GuiMain --setup-account ID": sets the first password of an existing profile. */
+    /** Same as "app.Main --setup-account ID": sets the first password of an existing profile. */
     private void showAccountSetup() {
         Ui.Form form = new Ui.Form(this);
         form.note("Use this once per sample profile. Existing passwords cannot be replaced here.");

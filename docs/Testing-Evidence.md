@@ -76,7 +76,7 @@ The Android project is in `android/`. It compiles the shared `model`, `service`,
 
 | Check | Method | Result |
 |---|---|---|
-| Desktop regression after the Android-compatibility changes to `PasswordHasher` and `DataStore` | Ran all 14 test classes and the CSV example | Pass: 100 system checks, 9 emergency workflow checks, and every other test class passed |
+| Regression after the Android-compatibility changes to `PasswordHasher` and `DataStore` | Ran every test class and the CSV example | Pass: 100 system checks, 9 emergency workflow checks, and every other test class passed |
 | Android code compiles | Compiled every Android source file against the Android 15 (API 35) SDK, with an `R` class generated from the resources | Pass, no errors or warnings |
 | Resources are valid | Checked every layout, drawable and style reference, and every `android:` attribute, against the Android 8.0 (API 26) platform | Pass |
 | Runs on the minimum Android version | Compared every Android and Java method the app and shared code call with the Android 8.0 (API 26) platform | Pass. The only Java 9 to 17 features used (records, lambdas, `List.of`, `String.strip`) are converted automatically by the Android build |
@@ -102,7 +102,7 @@ The Android project is in `android/`. It compiles the shared `model`, `service`,
 |---|---|---|---|
 | 1 | Gradle Sync failed with `Unsupported class file major version 69` | The newest Android Studio runs Gradle on Java 25, which Gradle 8.11.1 does not support | Set **Gradle JDK** to Java 21 in Android Studio settings (documented in the READMEs) |
 | 2 | The app closed ("keeps stopping") after tapping **Search nearest hospitals** | `NullPointerException`: the `<include>` tag's id replaced the ScrollView's own id, so `findViewById` returned `null` | Look up the ScrollView through the tab view instead (commit `fe216ee`) |
-| 3 | Sample admin and staff passwords from the desktop did not work on the phone | The phone keeps its own records, so passwords set on the desktop do not exist there | Not a defect: set the first password on the phone with **Set up an account**, and select the matching role |
+| 3 | Sample admin and staff passwords set on the computer did not work on the phone | The phone keeps its own records, so passwords set on the computer do not exist there | Not a defect: set the first password on the phone with **Set up an account**, and select the matching role |
 
 ### E4. Manual test cases (Android)
 
@@ -141,11 +141,11 @@ Save these in `screenshots/android/`. Use sample data only, never a real name or
 
 ## Latest verification
 
-On December 4, 2026, after the shared code was adapted for Android, all 14 test classes passed again, including 100 system checks and 9 emergency workflow checks. See Part E for the Android checks.
+On December 4, 2026, after the shared code was adapted for Android, every test class passed again, including 100 system checks and 9 emergency workflow checks. The retired Swing interface and its two GUI-only test classes (`FinderPanelTests`, `RequestHistoryPanelTests`) were then removed, and the remaining 12 test classes and the CSV example were run again: all passed. See Part E for the Android checks.
 
 On November 30, 2026, separate runs passed 100 system checks and 9 emergency workflow checks. Earlier runs passed 23 account deactivation checks, 3 donor profile checks, and 7 sign-in checks. The user reported successful stock, staff, and donor walkthroughs. Blank manual-test fields above remain available for the team to record a formal run.
 
-Additional runnable checks include `app.AccountDeactivationTests`, `app.DonorProfileTests`, `app.LoginIntegrationTests`, `app.PasswordHasherTests`, `app.StaffAccountTests`, `app.StaffSetupRecoveryTests`, `app.RequestHistoryIntegrationTests`, `app.RequestHistoryPanelTests`, and `app.FinderPanelTests`. Run them with `java -cp bin` followed by the class name.
+Additional runnable checks include `app.AccountDeactivationTests`, `app.DonorProfileTests`, `app.LoginIntegrationTests`, `app.PasswordHasherTests`, `app.StaffAccountTests`, `app.StaffSetupRecoveryTests`, and `app.RequestHistoryIntegrationTests`. Run them with `java -cp bin` followed by the class name.
 
 ## Historical persistence evidence
 
@@ -159,4 +159,4 @@ All five checks passed using Java 21. Each restart launched a fresh JVM. The app
 | 4 | Corruption detection | Try blood type XX and latitude abc, then restore the CSV | Startup reports corruption and leaves the CSV intact. Restored data loads. | Both variants stopped before the menu. The donor CSV hash stayed the same during each failed launch. Startup succeeded after restoration. | [Pass](../screenshots/tests/corruption-detection.png) |
 | 5 | CSV round trip | Run CsvTest with a comma and embedded quotes | CSV quotes both fields and parsing recovers four values | Both output lines matched the expected round trip. | [Pass](../screenshots/tests/csv-round-trip.png) |
 
-After separating the source folders, application-only compilation and combined application/test compilation succeeded with Java 17. All 14 automated test entry points and the CSV example completed successfully in an isolated temporary directory. This includes 100 system checks and 9 emergency workflow checks. Test file hashes matched their committed contents after relocation.
+After separating the source folders, application-only compilation and combined application/test compilation succeeded with Java 17. All automated test entry points at that time and the CSV example completed successfully in an isolated temporary directory. This includes 100 system checks and 9 emergency workflow checks. Test file hashes matched their committed contents after relocation.

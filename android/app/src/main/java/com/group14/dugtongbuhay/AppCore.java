@@ -18,7 +18,7 @@ import service.Registry;
 import service.SampleData;
 
 /**
- * Holds the same objects the desktop GuiMain creates (Registry, DataStore, AccountAccess),
+ * Holds the same objects the console Main creates (Registry, DataStore, AccountAccess),
  * but keeps the data/ folder inside the app's private storage on the phone.
  */
 public final class AppCore {
@@ -55,7 +55,7 @@ public final class AppCore {
         this.accounts = accounts;
     }
 
-    /** Loads saved records, or creates the sample records on first launch (same as GuiMain). */
+    /** Loads saved records, or creates the sample records on first launch (same as the console Main). */
     static synchronized void start(Context context) {
         if (instance != null) {
             return;

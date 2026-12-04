@@ -318,7 +318,7 @@ The menu delegates account operations to `AccountAccess`. That class connects th
 
 ## 5. Android app
 
-The Android app in `android/` adds screens around the same shared classes. Grey classes come from the Android framework, purple classes are the shared desktop classes in `src/`, and the other colours are Android app classes.
+The Android app in `android/` adds screens around the same shared classes. Grey classes come from the Android framework, purple classes are the shared classes in `src/`, and the other colours are Android app classes.
 
 ```mermaid
 classDiagram
@@ -446,6 +446,6 @@ classDiagram
 
 - **Inheritance:** every screen extends Android's `Activity`. `DonorActivity`, `StaffActivity` and `AdminActivity` also extend the abstract `RoleActivity`, which provides the header, sign-out, change password and deactivate options once for all three roles.
 - **Abstraction and polymorphism:** `RoleActivity.render()` is abstract. `refresh()` calls `render()`, and each role screen draws its own content, so the base class never needs to know which role is signed in.
-- **Encapsulation:** `AppCore` creates and holds the shared `Registry`, `DataStore` and `AccountAccess`, the same objects `GuiMain` creates on the desktop. It also runs slow password hashing on a background thread.
+- **Encapsulation:** `AppCore` creates and holds the shared `Registry`, `DataStore` and `AccountAccess`, the same objects the console `Main` creates. It also runs slow password hashing on a background thread.
 - **Donor replies:** `DonorActivity` uses the shared `MatchingService.recordResponse()`, the same method as the staff's "Record a donor's reply". `DonorReplies` reads replies back from the saved audit log, and `Notifier` shows the phone notification.
 

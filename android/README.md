@@ -1,6 +1,6 @@
 # DUGTONG-BUHAY for Android
 
-This folder is an Android Studio project for the phone version of DUGTONG-BUHAY. It uses the **same** `model`, `service`, `auth` and `exception` classes as the desktop app. The `shared` module compiles them straight from [`../src`](../src), so a rule changed there applies to both apps. Nothing is copied.
+This folder is an Android Studio project for the phone version of DUGTONG-BUHAY. It uses the **same** `model`, `service`, `auth` and `exception` classes as the console version and the automated tests. The `shared` module compiles them straight from [`../src`](../src), so a rule changed there applies to both apps. Nothing is copied.
 
 ## Open and run
 
@@ -30,7 +30,7 @@ This installs the app on the running emulator or connected phone.
 
 ## First sign-in
 
-The app creates the same sample records as the desktop version on first launch. Sample accounts start without a password:
+The app creates the same sample records as the console version on first launch. Sample accounts start without a password:
 
 1. Open the **Sign in** tab and tap **Set up an account** under *First-time setup*.
 2. Enter a sample ID (`A001`, `S001`, `S002`, or `D001` to `D008`) and a password of at least 15 characters.
@@ -38,18 +38,18 @@ The app creates the same sample records as the desktop version on first launch. 
 
 New donors can register from **Home → Become a donor** and choose their own password.
 
-The phone keeps its own records in the app's private storage, separate from the desktop `data/` folder. To start again with fresh sample data, clear the app's storage in Android settings.
+The phone keeps its own records in the app's private storage, separate from the console version's `data/` folder. To start again with fresh sample data, clear the app's storage in Android settings.
 
 ![Android home screen](../screenshots/android/home.png)
 
 ## Screens
 
-| Screen | What it does | Desktop/console equivalent |
+| Screen | What it does | Console equivalent |
 | --- | --- | --- |
-| Home | Totals, quick actions and the safety notice | `DashboardPanel` |
-| Find blood | Blood-type chips, units, location, ranked hospital cards with OpenStreetMap links | `FinderPanel` |
-| Stock | Colour-coded stock per blood type for each hospital | `StockPanel` |
-| Sign in | Role picker, sign-in, donor registration, first-time setup | `RoleDialogs`, `GuiMain --setup-account` |
+| Home | Totals, quick actions and the safety notice | Main menu |
+| Find blood | Blood-type chips, units, location, ranked hospital cards with OpenStreetMap links | `ConsoleMenu.publicSearch` |
+| Stock | Colour-coded stock per blood type for each hospital | `ConsoleMenu.showStockBoard` |
+| Sign in | Role picker, sign-in, donor registration, first-time setup | `ConsoleMenu` sign-in, `Main --setup-account` |
 | Donor | Profile and eligibility, tappable alerts with an **Accept / Decline** pop-up, consent and health switches, alerts, donations, profile edit | `ConsoleMenu.donorMenu` |
 | Hospital staff | **Donor replies** with a pop-up and phone notification, stock updates, post a request and rank donors, record replies, fulfilment, forecast, inbox, history | `ConsoleMenu.staffMenu` |
 | Admin | Summary, donor privacy requests, staff accounts, account status, audit log | `ConsoleMenu.adminMenu` |
@@ -60,13 +60,13 @@ The phone keeps its own records in the app's private storage, separate from the 
 2. Under **My alerts** on the donor's page, alerts that still need an answer are marked "Tap to accept or decline". Tapping one opens a pop-up with **Accept**, **Decline** and **Later**. Accepting shares the donor's name and mobile number with the hospital. Declining shares nothing and lowers the reliability score, as in the staff's "Record a donor's reply".
 3. The phone shows a notification, and the staff screen shows the reply under **Donor replies**. New replies pop up the next time the staff screen opens. Tapping an accepted reply opens the dialler.
 
-Replies are read from the saved audit log (`audit.csv`) and pending invitations from `alerted.csv`, so both survive an app restart. Replies recorded on the desktop with "Record a donor's reply" also appear.
+Replies are read from the saved audit log (`audit.csv`) and pending invitations from `alerted.csv`, so both survive an app restart. Replies recorded in the console with "Record a donor's reply" also appear.
 
 ## Code layout
 
 | File | Responsibility |
 | --- | --- |
-| `app/.../AppCore.java` | Creates `Registry`, `DataStore` and `AccountAccess` (as `GuiMain` does) and runs password hashing off the UI thread |
+| `app/.../AppCore.java` | Creates `Registry`, `DataStore` and `AccountAccess` (as the console `Main` does) and runs password hashing off the UI thread |
 | `app/.../MainActivity.java` | Public tabs and sign-in |
 | `app/.../RoleActivity.java` | Base screen for signed-in users, with change password and deactivate |
 | `app/.../DonorActivity.java`, `StaffActivity.java`, `AdminActivity.java` | One screen per role, following the matching `ConsoleMenu` methods |
@@ -80,5 +80,5 @@ The app uses only the Android framework (no AndroidX libraries), so the only dow
 
 ## Notes
 
-- Password hashing uses 600,000 PBKDF2 rounds, like the desktop app. Signing in can take a few seconds on a phone, and a progress dialog shows while it runs.
+- Password hashing uses 600,000 PBKDF2 rounds, like the console version. Signing in can take a few seconds on a phone, and a progress dialog shows while it runs.
 - This remains a classroom simulation. Alerts are simulated in-app messages, and hospitals and healthcare professionals must confirm stock, eligibility and transfusion decisions.

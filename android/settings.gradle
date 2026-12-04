@@ -16,6 +16,6 @@ dependencyResolutionManagement {
 rootProject.name = "DUGTONG-BUHAY"
 
 // :shared compiles the existing model, service, auth and exception packages from ../src,
-// so the desktop app and the Android app always use the same rules and storage code.
+// so the console version, the tests and the Android app always use the same rules and storage code.
 include ':shared'
 include ':app'
