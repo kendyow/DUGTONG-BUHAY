@@ -1,11 +1,8 @@
 package com.group14.dugtongbuhay;
 
 import android.app.AlertDialog;
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
-import android.net.Uri;
 import android.text.InputType;
 import android.view.View;
 import android.widget.Button;
@@ -20,8 +17,10 @@ import java.time.LocalDate;
 import java.time.Month;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import com.group14.dugtongbuhay.ui.Ui;
 
@@ -58,9 +57,11 @@ public class StaffActivity extends RoleActivity {
         // Replies for fulfilled or cancelled requests are listed in Request history instead.
         List<DonorReplies.Reply> replies = DonorReplies.forHospital(core.registry, hospital.getName());
         int seen = Math.min(seenReplies(), replies.size());
+        Set<String> removed = removedReplies();
         List<Integer> visible = new ArrayList<>();          // positions in replies, newest first
         for (int i = replies.size() - 1; i >= 0 && visible.size() < MAX_REPLIES; i--) {
-            if (replies.get(i).requestOpen) {
+            DonorReplies.Reply reply = replies.get(i);
+            if (reply.requestOpen && !removed.contains(replyKey(reply))) {
                 visible.add(i);
             }
         }
@@ -83,10 +84,13 @@ public class StaffActivity extends RoleActivity {
                 Donor donor = findDonor(reply.donorId);
                 String who = reply.donorId + (donor == null ? "" : " " + donor.getName());
                 String detail = (i >= seen ? "NEW  ·  " : "") + reply.time
-                        + (reply.accepted && donor != null ? "  ·  tap to call " + donor.getContactNumber() : "");
+                        + (reply.accepted && donor != null ? "  ·  Contact " + donor.getContactNumber() : "")
+                        + "  ·  tap to remove";
+                // Tapping a reply only removes it from this list (no pop-up). It stays in Request history.
                 View row = Ui.actionRow(list, reply.accepted ? R.drawable.ic_check : R.drawable.ic_close,
                         who + (reply.accepted ? " accepted " : " declined ") + reply.requestId, detail,
-                        reply.accepted && donor != null ? v -> callDonor(donor) : null);
+                        v -> removeReply(reply));
+                row.findViewById(R.id.action_chevron).setVisibility(View.GONE);
                 ImageView icon = row.findViewById(R.id.action_icon);
                 icon.setImageTintList(ColorStateList.valueOf(getColor(
                         reply.accepted ? R.color.status_ok : R.color.status_critical)));
@@ -220,12 +224,20 @@ public class StaffActivity extends RoleActivity {
         }
     }
 
-    private void callDonor(Donor donor) {
-        try {
-            startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + donor.getContactNumber())));
-        } catch (ActivityNotFoundException e) {
-            Ui.message(this, donor.getName(), "Contact: " + donor.getContactNumber());
-        }
+    /** Replies this staff member has removed from the Donor replies list. */
+    private Set<String> removedReplies() {
+        return new HashSet<>(prefs().getStringSet("removed_" + userId, new HashSet<>()));
+    }
+
+    private static String replyKey(DonorReplies.Reply reply) {
+        return reply.time + "|" + reply.donorId + "|" + reply.requestId + "|" + reply.accepted;
+    }
+
+    private void removeReply(DonorReplies.Reply reply) {
+        Set<String> removed = removedReplies();
+        removed.add(replyKey(reply));
+        prefs().edit().putStringSet("removed_" + userId, removed).apply();
+        refresh();
     }
 
     private List<Donor> consentingWaiting(BloodRequest request) {
@@ -438,7 +450,9 @@ public class StaffActivity extends RoleActivity {
                         Donor donor = findDonor(reply.donorId);
                         text.append(reply.accepted ? "  ✔ " : "  ✖ ").append(reply.donorId)
                                 .append(donor == null ? "" : " " + donor.getName())
-                                .append(reply.accepted ? " accepted" : " declined").append('\n');
+                                .append(reply.accepted ? " accepted" : " declined")
+                                .append(reply.accepted && donor != null ? "  ·  " + donor.getContactNumber() : "")
+                                .append('\n');
                     }
                 }
                 text.append('\n');

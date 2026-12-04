@@ -65,7 +65,7 @@ Take a screenshot of the full output and save it as `screenshots/08-automated-te
 | Automated checks passed (`SystemTests`) | 100 / 100 |
 | Other automated test classes | All passed, including 25 donor reply checks (`DonorReplyTests`) |
 | Manual cases passed (console, Part B) | 20 / 20 |
-| Manual cases passed (Android, Part E4) | ___ / 15 (to be run by hand on the emulator) |
+| Manual cases passed (Android, Part E4) | ___ / 16 (to be run by hand on the emulator) |
 | Defects found and fixed | See Part E3 |
 | Observation | The shortage forecast can show a negative projected stock (B-: -0.5 in M-11). It is still flagged AT RISK, so the warning is correct; the number itself should be read as "none expected". |
 | Known limitations | See the README limitations section |
@@ -125,6 +125,7 @@ Run these on an emulator or phone with fresh sample data. Fill in **Actual resul
 | A-11 | Donor | Set up a password for `D001` (alerted in A-09), sign in as Donor, tap the alert, choose **Accept** | Alert moves to "Answered or closed" and a phone notification appears | | |
 | A-12 | Staff | Sign in again as `S001` | "New donor reply" pop-up, and the reply shows under Donor replies with the donor's number | | |
 | A-12b | Staff | Mark that request as fulfilled, then open **Request history** | The reply leaves **Donor replies** and is listed under the request in Request history | | |
+| A-12c | Staff | Tap a reply under **Donor replies** | The reply disappears with no pop-up, stays hidden after signing out and in again, and is still listed (with the contact number) in **Request history** | | |
 | A-13 | Admin | Sign in as `A001`, tap a consenting donor, withdraw consent | "Consent withdrawn for …" and the donor shows "no consent" | | |
 | A-14 | Persistence | Close the app completely and open it again | Donors, stock, requests and donor replies are still there | | |
 

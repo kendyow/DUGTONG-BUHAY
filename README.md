@@ -79,7 +79,7 @@ To develop an object-oriented Java application that helps hospitals find compati
 - Donation history with automatic next-eligible dates, profile editing, password change and deactivation.
 
 **Hospital staff screen**
-- **Donor replies:** each acceptance or decline with "NEW" markers, a pop-up of new replies, a phone notification when a donor answers, and tap-to-call for accepted donors. Once a request is fulfilled, its replies move to **Request history**.
+- **Donor replies:** each acceptance or decline with "NEW" markers and the accepting donor's contact number, a pop-up of new replies, and a phone notification when a donor answers. Tapping a reply removes it from the list (no pop-up). Once a request is fulfilled, its replies move to **Request history**.
 - Post a blood request with a patient code (never a real name), urgency level and ranking strategy. Eligible donors are screened by compatibility, consent, health, waiting period and distance, ranked, and alerted.
 - Record replies, mark requests fulfilled, update stock by tapping a blood type, and view the shortage forecast, inbox and request history.
 

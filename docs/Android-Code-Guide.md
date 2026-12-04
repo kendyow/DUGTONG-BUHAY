@@ -52,7 +52,7 @@ src/model, src/service, src/auth, src/exception   (shared rules, also used by th
 1. `DonorActivity.render()` lists alerts that still need an answer, from `DonorReplies.waitingFor()`.
 2. Tapping one opens `showAnswer()`: an Accept / Decline / Later pop-up.
 3. `DonorReplies.respond()` calls `MatchingService.recordResponse()` (reliability, and the contact number only on Accept), removes the invitation and writes "Donor D001 accepted REQ-001" to the audit log.
-4. `Notifier.notifyStaff()` shows a phone notification. When staff open their screen, `StaffActivity` reads the replies back from the audit log with `DonorReplies.forHospital()` and shows the new ones in a pop-up. Only replies to open requests are listed; once a request is fulfilled, its replies appear in **Request history** instead.
+4. `Notifier.notifyStaff()` shows a phone notification. When staff open their screen, `StaffActivity` reads the replies back from the audit log with `DonorReplies.forHospital()` and shows the new ones in a pop-up. Only replies to open requests are listed. Tapping a reply removes it from the list (remembered per staff account), and once a request is fulfilled, its replies appear in **Request history** instead.
 
 ## 4. Where the four OOP principles are
 
