@@ -9,7 +9,24 @@ This folder is an Android Studio project for the phone version of DUGTONG-BUHAY.
 3. Create an emulator in **Device Manager** (any phone with Android 8.0 or newer), or connect a phone with USB debugging on.
 4. Select the **app** configuration and press **Run ▶**.
 
-If Android Studio offers to upgrade the Android Gradle Plugin, you can accept. The project also builds with the versions it ships with: AGP 8.7.3, Gradle 8.11.1, compile SDK 35, minimum SDK 26.
+The project builds with the versions it ships with: AGP 8.7.3, Gradle 8.11.1, compile SDK 35 and minimum SDK 26. If Android Studio suggests a Gradle or plugin upgrade, you can ignore it. The newer versions have not been tested with this project.
+
+### If Gradle Sync fails
+
+| Message | Fix |
+| --- | --- |
+| `Unsupported class file major version 69` | New Android Studio versions run Gradle on Java 25, which Gradle 8.11.1 does not support. Go to **File → Settings → Build, Execution, Deployment → Build Tools → Gradle** and set **Gradle JDK** to a Java 21 JDK. If none is listed, choose **Download JDK… → Version 21**. Then click **Sync Now**. |
+| `SDK location not found` | Open the project in Android Studio once so it creates `local.properties`, or create it with `sdk.dir=` followed by your Android SDK path. |
+
+### Building from a terminal (for example in VS Code)
+
+Android Studio must be installed for the Android SDK. Point `JAVA_HOME` at a Java 17 or 21 JDK, then run from this folder:
+
+```powershell
+.\gradlew.bat installDebug
+```
+
+This installs the app on the running emulator or connected phone.
 
 ## First sign-in
 
@@ -22,6 +39,8 @@ The app creates the same sample records as the desktop version on first launch. 
 New donors can register from **Home → Become a donor** and choose their own password.
 
 The phone keeps its own records in the app's private storage, separate from the desktop `data/` folder. To start again with fresh sample data, clear the app's storage in Android settings.
+
+![Android home screen](../screenshots/android/home.png)
 
 ## Screens
 

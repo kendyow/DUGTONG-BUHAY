@@ -1,6 +1,6 @@
 # DUGTONG-BUHAY UML Class Diagrams
 
-Four diagrams cover the domain model, services, exceptions, and authentication. They show selected fields and methods used to explain the main responsibilities.
+Five diagrams cover the domain model, services, exceptions, authentication, and the Android app. They show selected fields and methods used to explain the main responsibilities.
 
 ## Exported diagrams
 
@@ -10,12 +10,13 @@ The four diagrams were rendered successfully and visually checked on November 30
 - [Services](./diagrams/UML-Services.png)
 - [Exceptions](./diagrams/UML-Exceptions.png)
 - [Authentication](./diagrams/UML-Authentication.png)
+- [Android app](./diagrams/UML-Android.png) (added December 4, 2026)
 
 ## Exporting the diagrams
 
 1. Go to **https://mermaid.live** in your browser.
 2. Delete the sample code on the left, then paste **one diagram at a time**. Copy only the lines that start with `classDiagram` and stop before the closing three backticks. Do not copy the lines with the backticks or the word `mermaid`.
-3. Export each diagram as a PNG into the `docs/diagrams/` folder, using `UML-Model.png`, `UML-Services.png`, `UML-Exceptions.png`, and `UML-Authentication.png`.
+3. Export each diagram as a PNG into the `docs/diagrams/` folder, using `UML-Model.png`, `UML-Services.png`, `UML-Exceptions.png`, `UML-Authentication.png`, and `UML-Android.png`.
 4. Optional: in VS Code, install the extension **Markdown Preview Mermaid Support**, then press `Ctrl+Shift+V` on this file to preview the diagrams.
 
 Legend: `<|--` inheritance, `<|..` implements an interface, `o--` has a collection of, `-->` uses or has, `..>` depends on.
@@ -312,3 +313,139 @@ The menu delegates account operations to `AccountAccess`. That class connects th
 ### Explaining save recovery
 
 `DataStore.save` prepares all application CSV files in a staging directory. After they are complete, a marker permits replacement of the active files. `recoverPendingSave` finishes a marked snapshot during startup or before another save. Credentials use `AccountStore` separately. This recovery design assumes one running application per data directory.
+
+---
+
+## 5. Android app
+
+The Android app in `android/` adds screens around the same shared classes. Grey classes come from the Android framework, purple classes are the shared desktop classes in `src/`, and the other colours are Android app classes.
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Activity {
+        <<Android framework>>
+    }
+    class Application {
+        <<Android framework>>
+    }
+    class DugtongApp {
+        +onCreate()
+    }
+    class AppCore {
+        +Registry registry
+        +DataStore store
+        +AccountAccess accounts
+        +get()$ AppCore
+        +save()
+        +background(Activity, Work, Done, Failed)
+    }
+    class MainActivity {
+        -HospitalFinder finder
+        -showTab(int)
+        -search(boolean)
+        -signIn()
+        -showAccountSetup()
+    }
+    class RegisterActivity {
+        -register()
+    }
+    class RoleActivity {
+        <<abstract>>
+        #AppCore core
+        #String userId
+        #render(LinearLayout)*
+        #refresh()
+        #act(Action)
+        #addAccountSection(LinearLayout)
+    }
+    class DonorActivity {
+        -MatchingService matching
+        #render(LinearLayout)
+        -showAnswer(Donor, BloodRequest)
+        -respond(Donor, BloodRequest, boolean)
+    }
+    class StaffActivity {
+        -MatchingService matching
+        #render(LinearLayout)
+        -showPostRequest(HospitalStaff)
+        -showNewReplies()
+    }
+    class AdminActivity {
+        #render(LinearLayout)
+        -showCreateStaff(Admin)
+        -showAccountStatus(Admin)
+    }
+    class DonorReplies {
+        +waitingFor(Registry, Donor)$ List
+        +forHospital(Registry, String)$ List
+        +staffFor(Registry, BloodRequest)$ HospitalStaff
+        +alertMessage(BloodRequest)$ String
+    }
+    class Notifier {
+        +askPermission(Activity)$
+        +notifyStaff(Context, String, String)$
+    }
+    class Ui {
+        +card(ViewGroup)$ LinearLayout
+        +actionRow(...)$ View
+        +bloodTypeChips(...)$ List
+        +stockGrid(...)$
+        +attempt(Context, AppCore, Action)$ boolean
+    }
+    class Form {
+        +text(String, String) EditText
+        +password(String) EditText
+        +choice(String, List, int) Spinner
+        +show(String, String, Submit) AlertDialog
+    }
+
+    Application <|-- DugtongApp
+    Activity <|-- MainActivity
+    Activity <|-- RegisterActivity
+    Activity <|-- RoleActivity
+    RoleActivity <|-- DonorActivity
+    RoleActivity <|-- StaffActivity
+    RoleActivity <|-- AdminActivity
+
+    DugtongApp ..> AppCore : starts
+    MainActivity --> AppCore
+    RegisterActivity --> AppCore
+    RoleActivity --> AppCore
+    Ui *-- Form
+    DonorActivity ..> DonorReplies
+    DonorActivity ..> Notifier
+    StaffActivity ..> DonorReplies
+
+    AppCore --> Registry
+    AppCore --> DataStore
+    AppCore --> AccountAccess
+    DonorActivity --> MatchingService
+    StaffActivity --> MatchingService
+
+    style Activity fill:#F3F4F6,stroke:#9CA3AF,stroke-width:2px
+    style Application fill:#F3F4F6,stroke:#9CA3AF,stroke-width:2px
+    style DugtongApp fill:#FDF0FB,stroke:#E879F9,stroke-width:2px
+    style AppCore fill:#FDF0FB,stroke:#E879F9,stroke-width:2px
+    style MainActivity fill:#EEF9F1,stroke:#4ADE80,stroke-width:2px
+    style RegisterActivity fill:#EEF9F1,stroke:#4ADE80,stroke-width:2px
+    style RoleActivity fill:#FFF5EB,stroke:#FB923C,stroke-width:2px
+    style DonorActivity fill:#FFF5EB,stroke:#FB923C,stroke-width:2px
+    style StaffActivity fill:#FFF5EB,stroke:#FB923C,stroke-width:2px
+    style AdminActivity fill:#FFF5EB,stroke:#FB923C,stroke-width:2px
+    style DonorReplies fill:#ECFDFC,stroke:#2DD4BF,stroke-width:2px
+    style Notifier fill:#ECFDFC,stroke:#2DD4BF,stroke-width:2px
+    style Ui fill:#ECFDFC,stroke:#2DD4BF,stroke-width:2px
+    style Form fill:#ECFDFC,stroke:#2DD4BF,stroke-width:2px
+    style Registry fill:#F3F0FF,stroke:#A78BFA,stroke-width:2px
+    style DataStore fill:#F3F0FF,stroke:#A78BFA,stroke-width:2px
+    style AccountAccess fill:#F3F0FF,stroke:#A78BFA,stroke-width:2px
+    style MatchingService fill:#F3F0FF,stroke:#A78BFA,stroke-width:2px
+```
+
+- **Inheritance:** every screen extends Android's `Activity`. `DonorActivity`, `StaffActivity` and `AdminActivity` also extend the abstract `RoleActivity`, which provides the header, sign-out, change password and deactivate options once for all three roles.
+- **Abstraction and polymorphism:** `RoleActivity.render()` is abstract. `refresh()` calls `render()`, and each role screen draws its own content, so the base class never needs to know which role is signed in.
+- **Encapsulation:** `AppCore` creates and holds the shared `Registry`, `DataStore` and `AccountAccess`, the same objects `GuiMain` creates on the desktop. It also runs slow password hashing on a background thread.
+- **Donor replies:** `DonorActivity` uses the shared `MatchingService.recordResponse()`, the same method as the staff's "Record a donor's reply". `DonorReplies` reads replies back from the saved audit log, and `Notifier` shows the phone notification.
+

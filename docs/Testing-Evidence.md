@@ -63,12 +63,85 @@ Use a separate demonstration copy of the project with fresh sample data. Set up 
 | Measure | Result |
 |---|---|
 | Automated checks passed | ___ / 100 |
-| Manual cases passed | ___ / 20 |
-| Defects found and fixed | |
+| Manual cases passed (console) | ___ / 20 |
+| Manual cases passed (Android, Part E4) | ___ / 14 |
+| Defects found and fixed | See Part E3 |
 | Known limitations | See the README limitations section |
+
+## Part E. Android app
+
+The Android project is in `android/`. It compiles the shared `model`, `service`, `auth` and `exception` packages from `src/`, so the automated tests in Part A also cover the rules the phone app uses.
+
+### E1. Build and compatibility checks (December 4, 2026)
+
+| Check | Method | Result |
+|---|---|---|
+| Desktop regression after the Android-compatibility changes to `PasswordHasher` and `DataStore` | Ran all 14 test classes and the CSV example | Pass: 100 system checks, 9 emergency workflow checks, and every other test class passed |
+| Android code compiles | Compiled every Android source file against the Android 15 (API 35) SDK, with an `R` class generated from the resources | Pass, no errors or warnings |
+| Resources are valid | Checked every layout, drawable and style reference, and every `android:` attribute, against the Android 8.0 (API 26) platform | Pass |
+| Runs on the minimum Android version | Compared every Android and Java method the app and shared code call with the Android 8.0 (API 26) platform | Pass. The only Java 9 to 17 features used (records, lambdas, `List.of`, `String.strip`) are converted automatically by the Android build |
+| Gradle build in Android Studio | Android Studio Rabbit 2, Gradle JDK 21 | Pass: `BUILD SUCCESSFUL` |
+| App runs on a device | Pixel 8 emulator, Android 17 (API 37) | Pass: home screen, search, stock and sign-in screens open |
+| Donor reply logic | Temporary test program (not committed): post a request, donor accepts, another declines, save, reload | Pass (11 checks): replies survive a restart, stay with the right hospital, the answered invitation disappears, and the alert text matches the donor's message |
+
+### E2. Screens covered
+
+| Screen | Main checks |
+|---|---|
+| Home | Totals for hospitals, ready donors and open requests, quick actions |
+| Find blood | Blood-type chips, units 1 to 10, location, ranked hospital cards, map and directions links |
+| Stock | Hospital picker, total units, colour-coded status per blood type |
+| Sign in | Role picker, sign-in, first-time password setup, donor registration |
+| Donor | Profile, consent and health switches, tappable alerts with Accept / Decline / Later, donations, profile edit, password, deactivation |
+| Hospital staff | Donor replies with NEW markers and pop-up, phone notification, stock updates, post request and rank donors, record reply, fulfil, forecast, inbox, history |
+| Admin | Summary, donor consent withdrawal, staff accounts, account status, audit log |
+
+### E3. Defects found and fixed
+
+| # | Problem | Cause | Fix |
+|---|---|---|---|
+| 1 | Gradle Sync failed with `Unsupported class file major version 69` | The newest Android Studio runs Gradle on Java 25, which Gradle 8.11.1 does not support | Set **Gradle JDK** to Java 21 in Android Studio settings (documented in the READMEs) |
+| 2 | The app closed ("keeps stopping") after tapping **Search nearest hospitals** | `NullPointerException`: the `<include>` tag's id replaced the ScrollView's own id, so `findViewById` returned `null` | Look up the ScrollView through the tab view instead (commit `fe216ee`) |
+| 3 | Sample admin and staff passwords from the desktop did not work on the phone | The phone keeps its own records, so passwords set on the desktop do not exist there | Not a defect: set the first password on the phone with **Set up an account**, and select the matching role |
+
+### E4. Manual test cases (Android)
+
+Run these on an emulator or phone with fresh sample data. Fill in **Actual result** and **Pass/Fail** while testing.
+
+| ID | Role | Steps | Expected result | Actual result | Pass/Fail |
+|---|---|---|---|---|---|
+| A-01 | Public | Open the app | Home shows 3 hospitals and the quick actions | | |
+| A-02 | Public | Find blood: `B-`, 4 units, Batangas City, Search | Lipa Medical Center then Manila General Hospital, with distances | | |
+| A-03 | Public | Find blood: tap **+** past 10, then **−** below 1 | Units stop at 10 and at 1 | | |
+| A-04 | Public | Stock tab, choose Batangas Medical Center | A- shows **Out** and the low types are listed | | |
+| A-05 | Setup | Set up an account for `S001` with a 10-character password | "Use at least 15 characters for the password." | | |
+| A-06 | Setup | Set up `S001` and `A001` with valid passwords | "Password saved" for each | | |
+| A-07 | Staff | Sign in as `S001` with the **Donor** role selected | "Sign-in failed. Check your ID, password, and role." | | |
+| A-08 | Staff | Sign in as `S001` (Hospital staff), tap O- and add 10 units | O- increases by 10 and its status updates | | |
+| A-09 | Staff | Post a request: `PT-0050`, `O+`, 1 unit, Urgent, Balanced | Request posted, D001 and D003 ranked, alerts sent | | |
+| A-10 | Donor | Register a new donor with phone `0912` | "Mobile number must be 11 digits starting with 09." | | |
+| A-11 | Donor | Set up a password for `D001` (alerted in A-09), sign in as Donor, tap the alert, choose **Accept** | Alert moves to "Answered or closed" and a phone notification appears | | |
+| A-12 | Staff | Sign in again as `S001` | "New donor reply" pop-up, and the reply shows under Donor replies with the donor's number | | |
+| A-13 | Admin | Sign in as `A001`, tap a consenting donor, withdraw consent | "Consent withdrawn for …" and the donor shows "no consent" | | |
+| A-14 | Persistence | Close the app completely and open it again | Donors, stock, requests and donor replies are still there | | |
+
+### E5. Android screenshots to capture
+
+Save these in `screenshots/android/`. Use sample data only, never a real name or phone number.
+
+- [x] `home.png`
+- [ ] `find-results.png`
+- [ ] `stock.png`
+- [ ] `sign-in.png`
+- [ ] `donor-alert-popup.png`
+- [ ] `staff-donor-replies.png`
+- [ ] `staff-notification.png`
+- [ ] `admin.png`
 
 
 ## Latest verification
+
+On December 4, 2026, after the shared code was adapted for Android, all 14 test classes passed again, including 100 system checks and 9 emergency workflow checks. See Part E for the Android checks.
 
 On November 30, 2026, separate runs passed 100 system checks and 9 emergency workflow checks. Earlier runs passed 23 account deactivation checks, 3 donor profile checks, and 7 sign-in checks. The user reported successful stock, staff, and donor walkthroughs. Blank manual-test fields above remain available for the team to record a formal run.
 
