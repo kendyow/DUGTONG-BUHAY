@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.jpg" alt="DUGTONG-BUHAY Logo" width="160" />
+</p>
+
 # DUGTONG-BUHAY
 
 **Rare Blood Donor Matching and Emergency Response Network**
