@@ -17,13 +17,11 @@ Group 14 · OOP 101 · Batangas State University, Alangilan Campus · AY 2026–
 
 ## Project description
 
-DUGTONG-BUHAY is a Java application for coordinating blood requests, donor responses and hospital stock searches. It has three interfaces built on the same object-oriented core:
+DUGTONG-BUHAY is an **Android app written in Java** for coordinating blood requests, donor responses and hospital stock searches. The public can find the nearest hospitals that can supply a blood type. Donors receive alerts on their page and accept or decline them, and hospital staff are notified of each reply. Administrators manage accounts and privacy requests.
 
-- a **desktop application** (Java Swing) with a map-based hospital search, a stock board and role dialogs,
-- a **console application** with numbered menus, and
-- an **Android phone application** with a home screen, hospital search, stock board, sign-in, and separate screens for donors, hospital staff and administrators.
+The app has four main tabs (**Home**, **Find blood**, **Stock** and **Sign in**) and a separate screen for each role: donor, hospital staff and administrator.
 
-All three use the same `model`, `service`, `auth` and `exception` packages in [src/](src/). The Android project compiles these packages directly instead of copying them, so the rules for compatibility, eligibility, matching, storage and passwords are identical everywhere.
+Its object-oriented core is the `model`, `service`, `auth` and `exception` packages in [src/](src/). The Android project compiles these packages directly instead of copying them. The team's earlier **desktop (Java Swing) and console versions** use the same core and remain in the repository, so the rules for compatibility, eligibility, matching, storage and passwords are identical in every version.
 
 > This is a classroom simulation with simplified compatibility and eligibility rules. Hospitals and qualified healthcare professionals must confirm availability, donor eligibility and transfusion suitability. In an emergency, contact the hospital or emergency services directly.
 
@@ -53,7 +51,7 @@ To develop an object-oriented Java application that helps hospitals find compati
 5. Let donors answer requests directly and notify hospital staff of each acceptance or decline.
 6. Protect accounts with hashed passwords, role-based sign-in and account deactivation.
 7. Preserve records between sessions using CSV files with recovery after an interrupted save.
-8. Provide desktop, console and Android interfaces that reuse the same object-oriented core.
+8. Deliver the system as an Android app while reusing the same object-oriented core as the earlier desktop and console versions.
 
 ## Target users
 
@@ -66,25 +64,28 @@ To develop an object-oriented Java application that helps hospitals find compati
 
 ## Main features
 
-**Public (no sign-in)**
-- Hospital search by blood type, units needed and starting location, nearest first, with OpenStreetMap map and directions links.
-- Hospital stock board with colour-coded status (OK, low, critical, out).
+**Home, Find blood and Stock tabs (no sign-in)**
+- Home screen with live totals (hospitals, ready donors, open requests) and quick actions.
+- Hospital search: tap a blood type, set the units (1 to 10) and a starting location. Results show the nearest hospitals that can supply it, with OpenStreetMap map and directions links.
+- Stock board: colour-coded status (OK, low, critical, out) for each blood type at each hospital.
 
-**Donors**
-- Registration with Philippine mobile number validation and a password of at least 15 characters.
-- Opt-in consent for alerts, a health status switch, and donation history with automatic next-eligible dates.
-- Android: tappable alerts that open an **Accept / Decline / Later** pop-up. Contact details are shared only on Accept.
+**Sign in tab**
+- Role picker (Donor, Hospital staff, Admin), sign-in, donor registration, and first-time password setup for sample accounts.
 
-**Hospital staff**
-- Stock updates (units received or used) and a shortage forecast.
-- Blood requests with a patient code (never a real name) and an urgency level that sets the search radius and reply time.
-- Donor screening by compatibility, consent, health status, waiting period and distance, with three ranking strategies.
-- Simulated alerts to the top-ranked donors, reply recording, fulfilment and request history.
-- Android: a **Donor replies** list with "NEW" markers, a pop-up of new replies, a phone notification when a donor answers, and tap-to-call for accepted donors.
+**Donor screen**
+- Profile with blood type, eligibility today, next eligible date and reliability score.
+- Switches for consent to receive alerts and for being fit to donate.
+- **My alerts:** tap an alert to open an **Accept / Decline / Later** pop-up. The hospital receives the donor's name and mobile number only on Accept.
+- Donation history with automatic next-eligible dates, profile editing, password change and deactivation.
 
-**Administrators**
-- Staff account creation and first-password setup.
-- Withdrawal of a donor's consent on request, account deactivation and restoration, and an audit log of key actions.
+**Hospital staff screen**
+- **Donor replies:** each acceptance or decline with "NEW" markers, a pop-up of new replies, a phone notification when a donor answers, and tap-to-call for accepted donors.
+- Post a blood request with a patient code (never a real name), urgency level and ranking strategy. Eligible donors are screened by compatibility, consent, health, waiting period and distance, ranked, and alerted.
+- Record replies, mark requests fulfilled, update stock by tapping a blood type, and view the shortage forecast, inbox and request history.
+
+**Admin screen**
+- Summary of donors, consenting donors and open requests.
+- Staff account creation and first-password setup, consent withdrawal on a donor's request, account deactivation and restoration, and the audit log.
 
 **System**
 - PBKDF2 password hashing, role-based sign-in, and self-deactivation that keeps at least one active administrator.
@@ -95,11 +96,11 @@ To develop an object-oriented Java application that helps hospitals find compati
 
 | Technology | Use |
 | --- | --- |
-| Java 17 (JDK 17 or newer) | Language for all three interfaces and the shared core |
-| Java Swing | Desktop interface |
+| Java 17 | Language for the Android app, the shared core and the earlier desktop version |
+| Android SDK (Android 8.0 / API 26 and newer) | The app's interface, using Android framework widgets only (no AndroidX) |
+| Android Studio and Gradle | Building and running the app (Android Gradle Plugin 8.7.3, Gradle 8.11.1, compile SDK 35) |
 | Java standard library | Collections, `java.time`, `java.nio.file` for CSV storage, `javax.crypto` for password hashing. No third-party libraries |
-| Android SDK (Android 8.0 / API 26 and newer) | Phone interface, using Android framework widgets only (no AndroidX) |
-| Android Studio and Gradle | Building and running the Android app (Android Gradle Plugin 8.7.3, Gradle 8.11.1, compile SDK 35) |
+| Java Swing | Earlier desktop version |
 | Git and GitHub | Version control, branches, pull requests and collaboration |
 | VS Code with the Extension Pack for Java | Optional editor for the desktop and console versions |
 | Mermaid | UML class diagrams in [docs/UML-Diagram.md](docs/UML-Diagram.md) |
@@ -139,9 +140,19 @@ See the [UML class diagrams](docs/UML-Diagram.md) for the domain model, services
 
 ## Running the program
 
-### Desktop application (Swing)
+### Android app (main version)
 
-Open the repository folder that contains this README and [src/](src/). Run the commands from that folder so the application uses the correct local `data/` folder.
+1. Install [Android Studio](https://developer.android.com/studio). On first launch, choose the **Standard** setup so it downloads the Android SDK.
+2. Choose **File → Open** and select the **`android`** folder (not the repository root).
+3. Wait for **Gradle Sync** to finish. The first sync downloads the Android build tools.
+4. Start an emulator from **Device Manager**, or connect a phone with USB debugging on (Android 8.0 or newer).
+5. Select the **app** configuration and press **Run ▶**.
+
+If Sync fails with `Unsupported class file major version 69`, your Android Studio is running Gradle on Java 25. Open **Settings → Build, Execution, Deployment → Build Tools → Gradle**, set **Gradle JDK** to a Java 21 JDK (**Download JDK… → Version 21** if none is listed), then sync again. See [android/README.md](android/README.md) for more details, including building from VS Code's terminal.
+
+### Earlier desktop and console versions
+
+Run these commands from the repository folder that contains this README, so the program uses the local `data/` folder.
 
 **Windows PowerShell**
 
@@ -161,15 +172,6 @@ java -cp bin app.GuiMain
 
 For the console version, run `java -cp bin app.Main`. In VS Code, open [GuiMain.java](src/app/GuiMain.java) and select **Run** above `main`.
 
-### Android application
-
-1. In Android Studio, choose **File → Open** and select the **`android`** folder (not the repository root).
-2. Wait for **Gradle Sync** to finish. The first sync downloads the Android build tools.
-3. Start an emulator from **Device Manager**, or connect a phone with USB debugging on (Android 8.0 or newer).
-4. Select the **app** configuration and press **Run ▶**.
-
-If Sync fails with `Unsupported class file major version 69`, your Android Studio is running Gradle on Java 25. Open **Settings → Build, Execution, Deployment → Build Tools → Gradle**, set **Gradle JDK** to a Java 21 JDK (**Download JDK… → Version 21** if none is listed), then sync again. See [android/README.md](android/README.md) for more details.
-
 ### Accounts and sample data
 
 The first run creates sample records. Public search and the stock board work immediately. New donors choose a password when they register.
@@ -182,38 +184,39 @@ The first run creates sample records. Public search and the stock board work imm
 
 Sample accounts start without a password. Passwords need at least 15 characters.
 
-- **Desktop:** `java -cp bin app.GuiMain --setup-account A001` (replace the ID as needed).
 - **Android:** **Sign in → First-time setup → Set up an account**, then choose the matching role before signing in.
+- **Earlier desktop version:** `java -cp bin app.GuiMain --setup-account A001` (replace the ID as needed).
 
-The desktop keeps its records in the local `data/` folder, and the phone keeps its own records in the app's private storage. The two do not share data. The `data/` folder contains personal records and password hashes and is excluded from Git.
+The phone keeps its records in the app's private storage, and the earlier desktop version keeps its own in the local `data/` folder. The two do not share data. The `data/` folder contains personal records and password hashes and is excluded from Git.
 
 ## Sample screenshots
 
-| Desktop: hospital search | Desktop: stock board | Android: home |
-| --- | --- | --- |
-| ![Map and hospital search](screenshots/hospital-search.png) | ![Hospital stock board](screenshots/hospital-stock.png) | ![Android home screen](screenshots/android/home.png) |
+### Android app: Home
 
-Additional Android screenshots (search results, donor alert pop-up, staff donor replies, admin screen) are listed in [Testing Evidence, Part E](docs/Testing-Evidence.md#part-e-android-app). Use sample or test data only, never real names or phone numbers. Historical test images are in [screenshots/tests/](screenshots/tests/).
+<img src="screenshots/android/home.png" alt="DUGTONG-BUHAY Android home screen" width="300">
+
+The home screen shows live totals and the main actions, with the Home, Find blood, Stock and Sign in tabs at the bottom. Screenshots of the other screens (search results, donor alert pop-up, staff donor replies, admin) will be added from the team's test run; see the checklist in [Testing Evidence, Part E](docs/Testing-Evidence.md#part-e-android-app). Use sample data only, never real names or phone numbers.
 
 ## Project structure
 
 | Location | Responsibility |
 | --- | --- |
-| [src/model/](src/model/) | Users, hospitals, donations, requests and domain rules (shared by all interfaces) |
+| [android/](android/) | **Android Studio project (main version):** the `shared` module compiles the four shared packages below, and `app` holds the phone screens |
+| [src/model/](src/model/) | Users, hospitals, donations, requests and domain rules (shared by all versions) |
 | [src/service/](src/service/) | Registry, matching, searching, forecasting and CSV storage (shared) |
 | [src/auth/](src/auth/) | Password hashing, sign-in, credentials and account status (shared) |
 | [src/exception/](src/exception/) | Specific errors handled by the application (shared) |
-| [src/app/](src/app/) | Desktop and console entry points, role menus and input handling |
-| [src/gui/](src/gui/) | Swing windows, forms, dashboard, map and tables |
+| [src/app/](src/app/) | Earlier desktop and console version: entry points, role menus and input handling |
+| [src/gui/](src/gui/) | Earlier desktop version: Swing windows, forms, dashboard, map and tables |
 | [tests/app/](tests/app/) | Runnable automated checks and a CSV test example |
-| [android/](android/) | Android Studio project: the `shared` module compiles the four shared packages, and `app` holds the phone screens |
 | [docs/](docs/) | UML diagrams and testing evidence |
-| [screenshots/](screenshots/) | Desktop and Android screenshots and historical test images |
+| [screenshots/](screenshots/) | Android screenshots, earlier desktop screenshots and historical test images |
 
-For study, start with [User](src/model/User.java), [Donor](src/model/Donor.java) and [BloodRequest](src/model/BloodRequest.java). Then read [Registry](src/service/Registry.java) and [MatchingService](src/service/MatchingService.java). Follow a user action from [MainWindow](src/gui/MainWindow.java) through [RoleDialogs](src/gui/RoleDialogs.java) into [ConsoleMenu](src/app/ConsoleMenu.java), or on Android from [MainActivity](android/app/src/main/java/com/group14/dugtongbuhay/MainActivity.java) into [StaffActivity](android/app/src/main/java/com/group14/dugtongbuhay/StaffActivity.java) and [DonorActivity](android/app/src/main/java/com/group14/dugtongbuhay/DonorActivity.java). Finally, study [DataStore](src/service/DataStore.java) and [AccountAccess](src/auth/AccountAccess.java).
+For study, start with [User](src/model/User.java), [Donor](src/model/Donor.java) and [BloodRequest](src/model/BloodRequest.java). Then read [Registry](src/service/Registry.java) and [MatchingService](src/service/MatchingService.java). Follow a user action on Android from [MainActivity](android/app/src/main/java/com/group14/dugtongbuhay/MainActivity.java) through [RoleActivity](android/app/src/main/java/com/group14/dugtongbuhay/RoleActivity.java) into [StaffActivity](android/app/src/main/java/com/group14/dugtongbuhay/StaffActivity.java) and [DonorActivity](android/app/src/main/java/com/group14/dugtongbuhay/DonorActivity.java). Finally, study [AppCore](android/app/src/main/java/com/group14/dugtongbuhay/AppCore.java), [DataStore](src/service/DataStore.java) and [AccountAccess](src/auth/AccountAccess.java).
 
 | Area | Classes to study together |
 | --- | --- |
+| Android screens | AppCore, MainActivity, RoleActivity, DonorActivity, StaffActivity, AdminActivity, RegisterActivity, DonorReplies, Notifier, Ui |
 | People and permissions | User, Donor, HospitalStaff, Admin, Notifiable |
 | Donation rules | Donation, WholeBlood, Platelets, Plasma, BloodType |
 | Requests and hospitals | BloodRequest, UrgencyLevel, Hospital |
@@ -221,9 +224,10 @@ For study, start with [User](src/model/User.java), [Donor](src/model/Donor.java)
 | Matching and searching | MatchingService, MatchStrategy, NearestFirst, MostReliableFirst, BalancedMatch, HospitalFinder |
 | Records and storage | Registry, DataStore, CsvUtil, SampleData, AuditLog |
 | Forecasting | StockForecast |
-| Android screens | AppCore, MainActivity, RoleActivity, DonorActivity, StaffActivity, AdminActivity, RegisterActivity, DonorReplies, Notifier, Ui |
 
-| Files inside `data/` | Stored information |
+The app saves these CSV files in its private storage on the phone (and the desktop version in `data/`):
+
+| File | Stored information |
 | --- | --- |
 | `donors.csv`, `staff.csv`, `admins.csv` | User profiles |
 | `accounts.csv` | Password hashes and account status |
@@ -248,26 +252,26 @@ java -cp bin app.EmergencyRequestWorkflowTests
 
 On macOS or Linux, compile with `find src tests -name '*.java' -print0 | xargs -0 javac --release 17 -encoding UTF-8 -d bin`. In VS Code, include both `src` and `tests` in the Java source paths.
 
-On December 4, 2026, after the shared code was adapted for Android, all 14 test classes passed again, including 100 system checks and 9 emergency workflow checks. The Android app was built in Android Studio and run on a Pixel 8 emulator. A crash found during that testing was fixed. See [Testing Evidence](docs/Testing-Evidence.md) for all test classes, manual test cases, the Android checks and the defects found.
+These checks test the shared rules the Android app uses. On December 4, 2026, after the shared code was adapted for Android, all 14 test classes passed again, including 100 system checks and 9 emergency workflow checks. The Android app was then built in Android Studio and run on a Pixel 8 emulator, and a crash found during that testing was fixed. See [Testing Evidence](docs/Testing-Evidence.md) for all test classes, manual test cases, the Android checks and the defects found.
 
 ## Known limitations
 
 - Matching rules and donation waiting periods use classroom assumptions that need professional review.
 - Distances are straight-line estimates. Map and direction links need internet access.
 - Stock values reflect saved reports and may differ from actual hospital availability.
-- Alerts are simulated inside the app. No SMS or push messages reach other phones. On Android, the donor's reply and the staff notification appear on the same device.
-- On the desktop, staff still record donor replies themselves. Inbox messages are kept only while the program runs. Android rebuilds donor replies from the saved audit log.
-- The desktop and Android apps keep separate records and do not synchronize.
-- The Android app needs Android 8.0 or newer. Newer Android Studio versions need the Gradle JDK set to Java 21, as described above.
+- Alerts are simulated inside the app. No SMS or push messages reach other phones: the donor's reply and the staff notification appear on the same device, so donors and staff take turns signing in on one phone.
+- The app needs Android 8.0 or newer. Newer Android Studio versions need the Gradle JDK set to Java 21, as described above.
 - Signing in takes a few seconds on a phone because of the strong password hashing.
+- Alert messages are kept only while the app runs. Pending requests and donor replies are saved and rebuilt after a restart.
+- The phone app and the earlier desktop version keep separate records and do not synchronize. In the desktop version, staff record donor replies themselves.
 - The forecast uses shared historical samples and an assumed holiday factor.
-- Desktop role workflows use numbered dialogs.
+- The earlier desktop version's role workflows use numbered dialogs.
 - CSV records are plain text. Passwords are hashed, but access to the device or folder must still be controlled.
 - Use one running application per data folder. Sudden power loss can still affect the latest changes.
 
 ## Future improvements
 
-- A shared, secured online database so the desktop and phone apps use the same records.
+- A shared, secured online database so the phone app and any desktop version use the same records.
 - Real notifications (SMS or push) delivered to each donor's and hospital's own device.
 - Road-route distances and travel times instead of straight-line estimates.
 - Hospital-specific forecast data.
