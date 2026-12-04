@@ -83,6 +83,7 @@ public class MainActivity extends Activity {
             return;
         }
 
+        Notifier.askPermission(this);
         tabs = new View[] { findViewById(R.id.tab_home), findViewById(R.id.tab_find),
                 findViewById(R.id.tab_stock), findViewById(R.id.tab_account) };
         buildNavigation();

@@ -31,9 +31,17 @@ The phone keeps its own records in the app's private storage, separate from the 
 | Find blood | Blood-type chips, units, location, ranked hospital cards with OpenStreetMap links | `FinderPanel` |
 | Stock | Colour-coded stock per blood type for each hospital | `StockPanel` |
 | Sign in | Role picker, sign-in, donor registration, first-time setup | `RoleDialogs`, `GuiMain --setup-account` |
-| Donor | Profile and eligibility, consent and health switches, alerts, donations, profile edit | `ConsoleMenu.donorMenu` |
-| Hospital staff | Stock updates, post a request and rank donors, replies, fulfilment, forecast, inbox, history | `ConsoleMenu.staffMenu` |
+| Donor | Profile and eligibility, **Accept / Decline** buttons for hospital requests, consent and health switches, alerts, donations, profile edit | `ConsoleMenu.donorMenu` |
+| Hospital staff | **Donor replies** with a pop-up and phone notification, stock updates, post a request and rank donors, record replies, fulfilment, forecast, inbox, history | `ConsoleMenu.staffMenu` |
 | Admin | Summary, donor privacy requests, staff accounts, account status, audit log | `ConsoleMenu.adminMenu` |
+
+## Donor replies
+
+1. Staff post a request. Matching donors get an invitation.
+2. The donor's page shows **Needs your answer** with **Accept** and **Decline**. Accepting shares the donor's name and mobile number with the hospital. Declining shares nothing and lowers the reliability score, as in the staff's "Record a donor's reply".
+3. The phone shows a notification, and the staff screen shows the reply under **Donor replies**. New replies pop up the next time the staff screen opens. Tapping an accepted reply opens the dialler.
+
+Replies are read from the saved audit log (`audit.csv`) and pending invitations from `alerted.csv`, so both survive an app restart. Replies recorded on the desktop with "Record a donor's reply" also appear.
 
 ## Code layout
 
@@ -44,6 +52,8 @@ The phone keeps its own records in the app's private storage, separate from the 
 | `app/.../RoleActivity.java` | Base screen for signed-in users, with change password and deactivate |
 | `app/.../DonorActivity.java`, `StaffActivity.java`, `AdminActivity.java` | One screen per role, following the matching `ConsoleMenu` methods |
 | `app/.../RegisterActivity.java` | Donor registration |
+| `app/.../DonorReplies.java` | Finds pending invitations for a donor and reads donor replies from the audit log |
+| `app/.../Notifier.java` | Phone notifications for staff when a donor replies |
 | `app/.../ui/Ui.java` | Shared building blocks: cards, rows, chips, stock grid, form dialogs |
 | `app/src/main/res/` | Layouts, colours, styles, icons. Edit these in the Layout Editor |
 

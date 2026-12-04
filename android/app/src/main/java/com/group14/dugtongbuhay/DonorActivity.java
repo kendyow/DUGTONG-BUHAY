@@ -1,7 +1,9 @@
 package com.group14.dugtongbuhay;
 
+import android.app.AlertDialog;
 import android.view.Gravity;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
@@ -9,6 +11,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -16,14 +20,21 @@ import java.util.Locale;
 import com.group14.dugtongbuhay.ui.Ui;
 
 import exception.DataStorageException;
+import model.BloodRequest;
 import model.Donation;
 import model.Donor;
+import model.HospitalStaff;
 import model.Plasma;
 import model.Platelets;
 import model.WholeBlood;
+import service.BalancedMatch;
+import service.MatchingService;
 
 /** The donor menu from ConsoleMenu.donorMenu, as one scrolling screen. */
 public class DonorActivity extends RoleActivity {
+
+    private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.US);
+    private final MatchingService matching = new MatchingService(new BalancedMatch());
 
     @Override
     protected void render(LinearLayout content) throws Exception {
@@ -61,6 +72,15 @@ public class DonorActivity extends RoleActivity {
         addFact(facts, String.format(Locale.US, "%.2f", donor.getReliabilityScore()), "Reliability", R.color.text);
         profile.addView(facts);
 
+        // ---- Requests waiting for this donor's answer ----
+        List<BloodRequest> waiting = DonorReplies.waitingFor(core.registry, donor);
+        if (!waiting.isEmpty()) {
+            Ui.section(content, "Needs your answer (" + waiting.size() + ")");
+            for (BloodRequest request : waiting) {
+                addInvitation(content, donor, request);
+            }
+        }
+
         // ---- Availability ----
         Ui.section(content, "Availability");
         LinearLayout availability = Ui.card(content);
@@ -88,9 +108,9 @@ public class DonorActivity extends RoleActivity {
             core.registry.getAuditLog().record(donor.getId(), "Updated health status");
         }));
 
-        // ---- Alerts ----
+        // ---- Alert messages (kept until the app closes) ----
         List<String> inbox = donor.getInbox();
-        Ui.section(content, "My alerts (" + inbox.size() + ")");
+        Ui.section(content, "Alert messages (" + inbox.size() + ")");
         LinearLayout alerts = Ui.card(content);
         if (inbox.isEmpty()) {
             Ui.text(alerts, donor.hasConsented()
@@ -126,6 +146,79 @@ public class DonorActivity extends RoleActivity {
         edit.setPadding(edit.getPaddingLeft(), Ui.dp(this, 4), edit.getPaddingRight(), Ui.dp(this, 4));
         Ui.actionRow(edit, R.drawable.ic_edit, "Edit my name and mobile number", null, v -> showEditProfile(donor));
         addAccountSection(content);
+    }
+
+    /** A card for one hospital request with Decline and Accept buttons. */
+    private void addInvitation(LinearLayout content, Donor donor, BloodRequest request) {
+        LinearLayout card = Ui.card(content);
+        card.setBackgroundResource(R.drawable.bg_card_highlight);
+        TextView urgency = Ui.text(card, request.getUrgency().toString(), R.style.Text_Section);
+        urgency.setTextColor(getColor(R.color.primary));
+        TextView title = Ui.text(card, request.getHospitalName() + " needs " + request.getBloodTypeNeeded()
+                + " blood", R.style.Text_Title);
+        title.setPadding(0, Ui.dp(this, 4), 0, 0);
+        int units = request.getUnitsNeeded();
+        Ui.text(card, units + (units == 1 ? " unit" : " units") + "  ·  request " + request.getRequestId()
+                + "  ·  " + Ui.km(donor.getLocation().distanceKmTo(request.getHospitalLocation())) + " away",
+                R.style.Text_Caption);
+        LocalDateTime now = LocalDateTime.now();
+        String window = request.isExpired(now)
+                ? "The reply window has passed, but the hospital may still need help."
+                : "Please reply by " + request.getExpiryTime().format(WHEN) + ".";
+        Ui.text(card, window, R.style.Text_Caption);
+
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        buttons.setPadding(0, Ui.dp(this, 12), 0, 0);
+        Button decline = new Button(this, null, 0, R.style.Button_Outline);
+        decline.setText("Decline");
+        Button accept = new Button(this, null, 0, R.style.Button_Primary);
+        accept.setText("Accept");
+        LinearLayout.LayoutParams left = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        LinearLayout.LayoutParams right = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        right.setMarginStart(Ui.dp(this, 10));
+        buttons.addView(decline, left);
+        buttons.addView(accept, right);
+        card.addView(buttons);
+
+        accept.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("Accept " + request.getRequestId() + "?")
+                .setMessage(request.getHospitalName() + " will receive your name and mobile number ("
+                        + donor.getContactNumber() + ") so they can contact you.")
+                .setPositiveButton("Accept", (d, w) -> respond(donor, request, true))
+                .setNegativeButton("Cancel", null)
+                .show());
+        decline.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("Decline " + request.getRequestId() + "?")
+                .setMessage(request.getHospitalName() + " will be told that you can't help this time. "
+                        + "Your contact details are not shared.")
+                .setPositiveButton("Decline", (d, w) -> respond(donor, request, false))
+                .setNegativeButton("Cancel", null)
+                .show());
+    }
+
+    /** Same steps as the staff's "Record a donor's reply", but started by the donor. */
+    private void respond(Donor donor, BloodRequest request, boolean accepted) {
+        act(() -> {
+            HospitalStaff staff = DonorReplies.staffFor(core.registry, request);
+            // Updates reliability and, when accepted, sends the donor's contact to the staff inbox.
+            matching.recordResponse(donor, staff, request, accepted);
+            if (!accepted) {
+                staff.receiveAlert("Donor " + donor.getId() + " (" + donor.getName() + ") declined "
+                        + request.getRequestId() + ".");
+            }
+            core.registry.removeAlerted(request.getRequestId(), donor);
+            core.registry.getAuditLog().record(donor.getId(), DonorReplies.auditText(donor, request, accepted));
+            Notifier.notifyStaff(this,
+                    (accepted ? "Donor accepted " : "Donor declined ") + request.getRequestId(),
+                    donor.getId() + " " + donor.getName() + (accepted
+                            ? " can donate " + request.getBloodTypeNeeded() + ". Contact: " + donor.getContactNumber()
+                            : " cannot donate for this request.")
+                            + " (" + request.getHospitalName() + ")");
+            Ui.toast(this, accepted
+                    ? "Thank you! " + request.getHospitalName() + " will contact you."
+                    : "Reply sent. Thank you for letting them know.");
+        });
     }
 
     private void addFact(LinearLayout row, String value, String label, int color) {
