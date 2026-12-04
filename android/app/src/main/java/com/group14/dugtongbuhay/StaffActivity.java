@@ -54,19 +54,31 @@ public class StaffActivity extends RoleActivity {
                         String.valueOf(hospital.getLowStockTypes().size()) },
                 new String[] { "units in stock", "open requests", "types low" });
 
-        // ---- Donor replies (saved in the audit log) ----
+        // ---- Donor replies for requests that are still open (saved in the audit log) ----
+        // Replies for fulfilled or cancelled requests are listed in Request history instead.
         List<DonorReplies.Reply> replies = DonorReplies.forHospital(core.registry, hospital.getName());
         int seen = Math.min(seenReplies(), replies.size());
-        int fresh = replies.size() - seen;
-        if (!replies.isEmpty()) {
+        List<Integer> visible = new ArrayList<>();          // positions in replies, newest first
+        for (int i = replies.size() - 1; i >= 0 && visible.size() < MAX_REPLIES; i--) {
+            if (replies.get(i).requestOpen) {
+                visible.add(i);
+            }
+        }
+        if (!visible.isEmpty()) {
+            int fresh = 0;
+            for (int i : visible) {
+                if (i >= seen) {
+                    fresh++;
+                }
+            }
             Ui.section(content, fresh > 0 ? "Donor replies  ·  " + fresh + " new" : "Donor replies");
             LinearLayout list = Ui.card(content);
             if (fresh > 0) {
                 list.setBackgroundResource(R.drawable.bg_card_highlight);
             }
             list.setPadding(list.getPaddingLeft(), Ui.dp(this, 4), list.getPaddingRight(), Ui.dp(this, 4));
-            int shown = 0;
-            for (int i = replies.size() - 1; i >= 0 && shown < MAX_REPLIES; i--, shown++) {
+            for (int n = 0; n < visible.size(); n++) {
+                int i = visible.get(n);
                 DonorReplies.Reply reply = replies.get(i);
                 Donor donor = findDonor(reply.donorId);
                 String who = reply.donorId + (donor == null ? "" : " " + donor.getName());
@@ -83,7 +95,7 @@ public class StaffActivity extends RoleActivity {
                 if (i >= seen) {
                     ((TextView) row.findViewById(R.id.action_subtitle)).setTextColor(getColor(R.color.primary));
                 }
-                if (i > 0 && shown < MAX_REPLIES - 1) {
+                if (n < visible.size() - 1) {
                     Ui.divider(list);
                 }
             }
@@ -410,6 +422,7 @@ public class StaffActivity extends RoleActivity {
     // =====================================================================
 
     private void showHistory(Hospital hospital) {
+        List<DonorReplies.Reply> replies = DonorReplies.forHospital(core.registry, hospital.getName());
         StringBuilder text = new StringBuilder();
         for (BloodRequest request : core.registry.getRequests()) {
             if (hospital.getName().equalsIgnoreCase(request.getHospitalName())) {
@@ -418,7 +431,17 @@ public class StaffActivity extends RoleActivity {
                         .append("  ·  ").append(request.getUrgency())
                         .append("  ·  patient ").append(request.getPatientCode()).append('\n')
                         .append("Posted ").append(request.getCreatedAt().toLocalDate())
-                        .append(" by ").append(request.getRequestedByStaffId()).append("\n\n");
+                        .append(" by ").append(request.getRequestedByStaffId()).append('\n');
+                // Donor replies stay on record here after the request is fulfilled.
+                for (DonorReplies.Reply reply : replies) {
+                    if (reply.requestId.equalsIgnoreCase(request.getRequestId())) {
+                        Donor donor = findDonor(reply.donorId);
+                        text.append(reply.accepted ? "  ✔ " : "  ✖ ").append(reply.donorId)
+                                .append(donor == null ? "" : " " + donor.getName())
+                                .append(reply.accepted ? " accepted" : " declined").append('\n');
+                    }
+                }
+                text.append('\n');
             }
         }
         Ui.message(this, "Request history",

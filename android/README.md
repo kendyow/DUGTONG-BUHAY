@@ -60,7 +60,7 @@ The phone keeps its own records in the app's private storage, separate from the 
 
 1. Staff post a request. Matching donors get an invitation.
 2. Under **My alerts** on the donor's page, alerts that still need an answer are marked "Tap to accept or decline". Tapping one opens a pop-up with **Accept**, **Decline** and **Later**. Accepting shares the donor's name and mobile number with the hospital. Declining shares nothing and lowers the reliability score, as in the staff's "Record a donor's reply".
-3. The phone shows a notification, and the staff screen shows the reply under **Donor replies**. New replies pop up the next time the staff screen opens. Tapping an accepted reply opens the dialler.
+3. The phone shows a notification, and the staff screen shows the reply under **Donor replies** while the request is open. Once the request is fulfilled, the reply moves to **Request history**. New replies pop up the next time the staff screen opens. Tapping an accepted reply opens the dialler.
 
 Replies are read from the saved audit log (`audit.csv`) and pending invitations from `alerted.csv`, so both survive an app restart. Replies recorded in the console with "Record a donor's reply" also appear.
 

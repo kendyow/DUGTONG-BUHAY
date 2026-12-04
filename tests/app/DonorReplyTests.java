@@ -94,12 +94,17 @@ public final class DonorReplyTests {
                     && !replies.get(1).accepted && replies.get(1).donorId.equals(decliner.getId()));
             check("Another hospital does not see these replies",
                     DonorReplies.forHospital(reloaded, "Manila General Hospital").isEmpty());
+            check("Replies to an open request are marked open",
+                    replies.stream().allMatch(r -> r.requestOpen));
 
             // ---- A request closed before the donor answers ----
             int entriesBefore = reloaded.getAuditLog().getEntries().size();
             requestAfter.fulfill();
             check("A fulfilled request no longer waits for answers",
                     DonorReplies.waitingFor(reloaded, waitingAfter).isEmpty());
+            check("Replies to a fulfilled request are marked closed (moved to request history)",
+                    DonorReplies.forHospital(reloaded, poster.getHospitalName()).stream()
+                            .filter(r -> r.requestId.equals(request.getRequestId())).noneMatch(r -> r.requestOpen));
             check("Answering a fulfilled request is refused", throwsIllegalState(() ->
                     DonorReplies.respond(reloaded, matching, waitingAfter, requestAfter, true)));
             check("A refused answer writes nothing to the audit log",

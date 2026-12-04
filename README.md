@@ -79,7 +79,7 @@ To develop an object-oriented Java application that helps hospitals find compati
 - Donation history with automatic next-eligible dates, profile editing, password change and deactivation.
 
 **Hospital staff screen**
-- **Donor replies:** each acceptance or decline with "NEW" markers, a pop-up of new replies, a phone notification when a donor answers, and tap-to-call for accepted donors.
+- **Donor replies:** each acceptance or decline with "NEW" markers, a pop-up of new replies, a phone notification when a donor answers, and tap-to-call for accepted donors. Once a request is fulfilled, its replies move to **Request history**.
 - Post a blood request with a patient code (never a real name), urgency level and ranking strategy. Eligible donors are screened by compatibility, consent, health, waiting period and distance, ranked, and alerted.
 - Record replies, mark requests fulfilled, update stock by tapping a blood type, and view the shortage forecast, inbox and request history.
 
@@ -254,7 +254,7 @@ java -cp bin app.DonorReplyTests
 
 On macOS or Linux, compile with `find src tests -name '*.java' -print0 | xargs -0 javac --release 17 -encoding UTF-8 -d bin`. In VS Code, include both `src` and `tests` in the Java source paths.
 
-These checks test the shared rules the Android app uses, including `DonorReplyTests` for the donor Accept / Decline flow. On December 4, 2026, all 13 test classes passed (100/100 system checks, 9 emergency workflow checks and 23 donor reply checks), and all 20 console manual test cases passed. The Android app was built in Android Studio and run on a Pixel 8 emulator, and a crash found during that testing was fixed. See [Testing Evidence](docs/Testing-Evidence.md) for all test classes, manual test cases, the Android checks and the defects found.
+These checks test the shared rules the Android app uses, including `DonorReplyTests` for the donor Accept / Decline flow. On December 4, 2026, all 13 test classes passed (100/100 system checks, 9 emergency workflow checks and 25 donor reply checks), and all 20 console manual test cases passed. The Android app was built in Android Studio and run on a Pixel 8 emulator, and a crash found during that testing was fixed. See [Testing Evidence](docs/Testing-Evidence.md) for all test classes, manual test cases, the Android checks and the defects found.
 
 ## Known limitations
 
