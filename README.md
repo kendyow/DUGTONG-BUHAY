@@ -190,11 +190,14 @@ The phone keeps its records in the app's private storage, and the console versio
 
 ## Sample screenshots
 
-### Android app: Home
+Screens from the Android app running on a Pixel 8 emulator with the sample data:
 
-<img src="screenshots/android/home.png" alt="DUGTONG-BUHAY Android home screen" width="300">
+| Home (dashboard) | Find blood | Stock board | Sign in |
+| :---: | :---: | :---: | :---: |
+| <img src="screenshots/android/home.png" alt="Home dashboard" width="200"> | <img src="screenshots/android/find-blood.png" alt="Find blood search" width="200"> | <img src="screenshots/android/stock.png" alt="Hospital stock board" width="200"> | <img src="screenshots/android/sign-in.png" alt="Sign in" width="200"> |
+| Live totals and the main actions | Blood type, units and starting location | Colour-coded status per blood type | Role picker, registration and first-time setup |
 
-The home screen shows live totals and the main actions, with the Home, Find blood, Stock and Sign in tabs at the bottom. Screenshots of the other screens (search results, donor alert pop-up, staff donor replies, admin) will be added from the team's test run; see the checklist in [Testing Evidence, Part E](docs/Testing-Evidence.md#part-e-android-app). Use sample data only, never real names or phone numbers.
+Screenshots of the search results, donor alert pop-up, staff donor replies and admin screen will be added from the team's test run; see the checklist in [Testing Evidence, Part E](docs/Testing-Evidence.md#part-e-android-app). Use sample data only, never real names or phone numbers.
 
 ## Project structure
 

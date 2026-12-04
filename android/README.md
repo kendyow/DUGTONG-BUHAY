@@ -40,7 +40,9 @@ New donors can register from **Home → Become a donor** and choose their own pa
 
 The phone keeps its own records in the app's private storage, separate from the console version's `data/` folder. To start again with fresh sample data, clear the app's storage in Android settings.
 
-![Android home screen](../screenshots/android/home.png)
+| Home | Find blood | Stock | Sign in |
+| :---: | :---: | :---: | :---: |
+| <img src="../screenshots/android/home.png" alt="Home" width="180"> | <img src="../screenshots/android/find-blood.png" alt="Find blood" width="180"> | <img src="../screenshots/android/stock.png" alt="Stock" width="180"> | <img src="../screenshots/android/sign-in.png" alt="Sign in" width="180"> |
 
 ## Screens
 

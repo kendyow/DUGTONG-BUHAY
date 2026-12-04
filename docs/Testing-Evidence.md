@@ -130,9 +130,10 @@ Run these on an emulator or phone with fresh sample data. Fill in **Actual resul
 Save these in `screenshots/android/`. Use sample data only, never a real name or phone number.
 
 - [x] `home.png`
+- [x] `find-blood.png` (search form)
 - [ ] `find-results.png`
-- [ ] `stock.png`
-- [ ] `sign-in.png`
+- [x] `stock.png`
+- [x] `sign-in.png`
 - [ ] `donor-alert-popup.png`
 - [ ] `staff-donor-replies.png`
 - [ ] `staff-notification.png`
