@@ -85,7 +85,7 @@ public class InputReader {
     public char[] readPassword(String prompt) throws InvalidInputException {
         char[] password = readSecret.apply(prompt);
         if (password == null) {
-            throw new InvalidInputException("Password entry unavailable. Use an interactive terminal or the desktop app.");
+            throw new InvalidInputException("Password entry unavailable. Use an interactive terminal or the Android app.");
         }
         return password;
     }
