@@ -60,7 +60,8 @@ public class DataStore {
             DataStore staged = new DataStore(pending.toString());
             staged.writeSnapshot(registry);
             // Publish only after every CSV in the snapshot has been written.
-            Files.writeString(pending.resolve("ready"), "Complete snapshot", StandardCharsets.UTF_8);
+            // Files.write instead of Files.writeString so the same code also runs on Android.
+            Files.write(pending.resolve("ready"), "Complete snapshot".getBytes(StandardCharsets.UTF_8));
             recoverPendingSave();
         } catch (IOException e) {
             throw new DataStorageException("Could not save data: " + e.getMessage());

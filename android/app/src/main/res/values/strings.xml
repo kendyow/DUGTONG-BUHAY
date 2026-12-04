@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DUGTONG-BUHAY</string>
+    <string name="tagline">Rare blood donor network</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_find">Find blood</string>
+    <string name="nav_stock">Stock</string>
+    <string name="nav_account">Sign in</string>
+
+    <string name="home_headline">Every drop connects a life.</string>
+    <string name="home_body">Find hospitals with compatible blood near you, or sign up so hospitals can reach you when your type is needed.</string>
+    <string name="home_cta">Find blood now</string>
+    <string name="home_stat_hospitals">hospitals</string>
+    <string name="home_stat_donors">ready donors</string>
+    <string name="home_stat_requests">open requests</string>
+    <string name="home_actions">What would you like to do?</string>
+    <string name="disclaimer">Classroom simulation. In an emergency, contact the hospital or emergency services directly. Donor eligibility and transfusion decisions need qualified healthcare professionals.</string>
+
+    <string name="find_title">What do you need?</string>
+    <string name="find_type">Blood type needed</string>
+    <string name="find_units">Units needed</string>
+    <string name="find_location">Start from</string>
+    <string name="find_search">Search nearest hospitals</string>
+    <string name="find_privacy">Privacy: this public search shows hospitals only. No donor information is displayed.</string>
+
+    <string name="stock_title">Hospital stock board</string>
+    <string name="stock_hospital">Hospital</string>
+    <string name="stock_total">total units</string>
+    <string name="stock_note">Last-reported stock. Low: 10 units or fewer. Critical: 3 or fewer. Call the hospital to confirm.</string>
+
+    <string name="account_title">Sign in</string>
+    <string name="account_role">I am a</string>
+    <string name="role_donor">Donor</string>
+    <string name="role_staff">Hospital staff</string>
+    <string name="role_admin">Admin</string>
+    <string name="account_id">Account ID (for example D001)</string>
+    <string name="account_password">Password</string>
+    <string name="account_sign_in">Sign in</string>
+    <string name="account_new_donor">New donor?</string>
+    <string name="account_new_donor_body">Register in a minute. You will only receive alerts after you give consent.</string>
+    <string name="account_register">Register as a donor</string>
+    <string name="account_setup_title">First-time setup</string>
+    <string name="account_setup_body">Sample accounts (A001, S001, S002, D001 to D008) start without a password. Set the first password for an existing profile here.</string>
+    <string name="account_setup">Set up an account</string>
+
+    <string name="register_title">Donor registration</string>
+    <string name="register_subtitle">Join the network</string>
+    <string name="register_name">Full name</string>
+    <string name="register_phone">Mobile number (09XXXXXXXXX)</string>
+    <string name="register_type">Your blood type</string>
+    <string name="register_place">Where do you live?</string>
+    <string name="register_password">New password (at least 15 characters)</string>
+    <string name="register_confirm">Confirm password</string>
+    <string name="register_submit">Create my donor account</string>
+    <string name="register_consent_note">Your contact details are shared with a hospital only after you accept one of its requests.</string>
+
+    <string name="sign_out">Sign out</string>
+    <string name="back">Back</string>
+</resources>

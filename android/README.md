@@ -1,0 +1,55 @@
+# DUGTONG-BUHAY for Android
+
+This folder is an Android Studio project for the phone version of DUGTONG-BUHAY. It uses the **same** `model`, `service`, `auth` and `exception` classes as the desktop app. The `shared` module compiles them straight from [`../src`](../src), so a rule changed there applies to both apps. Nothing is copied.
+
+## Open and run
+
+1. Open Android Studio and choose **File → Open**. Select this **`android`** folder, not the repository root.
+2. Wait for **Gradle Sync** to finish. The first sync downloads Gradle and the Android build tools, which takes a few minutes.
+3. Create an emulator in **Device Manager** (any phone with Android 8.0 or newer), or connect a phone with USB debugging on.
+4. Select the **app** configuration and press **Run ▶**.
+
+If Android Studio offers to upgrade the Android Gradle Plugin, you can accept. The project also builds with the versions it ships with: AGP 8.7.3, Gradle 8.11.1, compile SDK 35, minimum SDK 26.
+
+## First sign-in
+
+The app creates the same sample records as the desktop version on first launch. Sample accounts start without a password:
+
+1. Open the **Sign in** tab and tap **Set up an account** under *First-time setup*.
+2. Enter a sample ID (`A001`, `S001`, `S002`, or `D001` to `D008`) and a password of at least 15 characters.
+3. Sign in with that ID and the matching role.
+
+New donors can register from **Home → Become a donor** and choose their own password.
+
+The phone keeps its own records in the app's private storage, separate from the desktop `data/` folder. To start again with fresh sample data, clear the app's storage in Android settings.
+
+## Screens
+
+| Screen | What it does | Desktop/console equivalent |
+| --- | --- | --- |
+| Home | Totals, quick actions and the safety notice | `DashboardPanel` |
+| Find blood | Blood-type chips, units, location, ranked hospital cards with OpenStreetMap links | `FinderPanel` |
+| Stock | Colour-coded stock per blood type for each hospital | `StockPanel` |
+| Sign in | Role picker, sign-in, donor registration, first-time setup | `RoleDialogs`, `GuiMain --setup-account` |
+| Donor | Profile and eligibility, consent and health switches, alerts, donations, profile edit | `ConsoleMenu.donorMenu` |
+| Hospital staff | Stock updates, post a request and rank donors, replies, fulfilment, forecast, inbox, history | `ConsoleMenu.staffMenu` |
+| Admin | Summary, donor privacy requests, staff accounts, account status, audit log | `ConsoleMenu.adminMenu` |
+
+## Code layout
+
+| File | Responsibility |
+| --- | --- |
+| `app/.../AppCore.java` | Creates `Registry`, `DataStore` and `AccountAccess` (as `GuiMain` does) and runs password hashing off the UI thread |
+| `app/.../MainActivity.java` | Public tabs and sign-in |
+| `app/.../RoleActivity.java` | Base screen for signed-in users, with change password and deactivate |
+| `app/.../DonorActivity.java`, `StaffActivity.java`, `AdminActivity.java` | One screen per role, following the matching `ConsoleMenu` methods |
+| `app/.../RegisterActivity.java` | Donor registration |
+| `app/.../ui/Ui.java` | Shared building blocks: cards, rows, chips, stock grid, form dialogs |
+| `app/src/main/res/` | Layouts, colours, styles, icons. Edit these in the Layout Editor |
+
+The app uses only the Android framework (no AndroidX libraries), so the only download is the Android build plugin itself.
+
+## Notes
+
+- Password hashing uses 600,000 PBKDF2 rounds, like the desktop app. Signing in can take a few seconds on a phone, and a progress dialog shows while it runs.
+- This remains a classroom simulation. Alerts are simulated in-app messages, and hospitals and healthcare professionals must confirm stock, eligibility and transfusion decisions.

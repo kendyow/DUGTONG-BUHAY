@@ -33,7 +33,7 @@ The project aims to organize donor and hospital information, match requests usin
 
 ## Technologies
 
-JDK 17 or newer, Java Swing, Java collections, `java.time`, and `java.nio.file`. The application uses the Java standard library. Git and GitHub support collaboration. VS Code with the Extension Pack for Java is optional.
+JDK 17 or newer, Java Swing, Java collections, `java.time`, and `java.nio.file`. The phone version uses Android Studio and the Android SDK. The application uses the Java standard library. Git and GitHub support collaboration. VS Code with the Extension Pack for Java is optional.
 
 ## Run the application
 
@@ -77,6 +77,10 @@ Substitute the required profile ID in the setup command. Existing local data may
 
 The local `data/` directory contains personal records and credentials and is excluded from Git. Back it up before changing saved records. For a fresh demonstration, use a separate copy of the project with its own data directory.
 
+## Android app
+
+An Android Studio project is in [android/](android/). It reuses the `model`, `service`, `auth` and `exception` packages from `src/`, so both apps follow the same rules. In Android Studio, choose **File → Open**, select the `android` folder, wait for Gradle Sync, then press **Run**. It needs Android 8.0 or newer. See [android/README.md](android/README.md) for first sign-in and the screen list.
+
 ## Project structure and reading order
 
 | Location | Responsibility |
@@ -89,6 +93,7 @@ The local `data/` directory contains personal records and credentials and is exc
 | [src/auth/](src/auth/) | Password hashing, sign-in, credentials, and account status |
 | [src/exception/](src/exception/) | Specific errors handled by the application |
 | [docs/](docs/) | UML diagrams and testing evidence |
+| [android/](android/) | Android Studio project for the phone app |
 | [screenshots/](screenshots/) | Interface images and earlier persistence evidence |
 
 `bin/` contains generated class files and `data/` contains local records. Both are excluded from Git.

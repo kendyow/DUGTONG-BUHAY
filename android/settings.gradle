@@ -1,0 +1,21 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "DUGTONG-BUHAY"
+
+// :shared compiles the existing model, service, auth and exception packages from ../src,
+// so the desktop app and the Android app always use the same rules and storage code.
+include ':shared'
+include ':app'
