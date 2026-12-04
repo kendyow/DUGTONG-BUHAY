@@ -24,11 +24,11 @@ import exception.DataStorageException;
 import model.BloodRequest;
 import model.Donation;
 import model.Donor;
-import model.HospitalStaff;
 import model.Plasma;
 import model.Platelets;
 import model.WholeBlood;
 import service.BalancedMatch;
+import service.DonorReplies;
 import service.MatchingService;
 
 /** The donor menu from ConsoleMenu.donorMenu, as one scrolling screen. */
@@ -195,15 +195,8 @@ public class DonorActivity extends RoleActivity {
     /** Same steps as the staff's "Record a donor's reply", but started by the donor. */
     private void respond(Donor donor, BloodRequest request, boolean accepted) {
         act(() -> {
-            HospitalStaff staff = DonorReplies.staffFor(core.registry, request);
-            // Updates reliability and, when accepted, sends the donor's contact to the staff inbox.
-            matching.recordResponse(donor, staff, request, accepted);
-            if (!accepted) {
-                staff.receiveAlert("Donor " + donor.getId() + " (" + donor.getName() + ") declined "
-                        + request.getRequestId() + ".");
-            }
-            core.registry.removeAlerted(request.getRequestId(), donor);
-            core.registry.getAuditLog().record(donor.getId(), DonorReplies.auditText(donor, request, accepted));
+            // Shared step (tested in DonorReplyTests): reliability, staff inbox, invitation, audit log.
+            DonorReplies.respond(core.registry, matching, donor, request, accepted);
             Notifier.notifyStaff(this,
                     (accepted ? "Donor accepted " : "Donor declined ") + request.getRequestId(),
                     donor.getId() + " " + donor.getName() + (accepted

@@ -32,6 +32,7 @@ import model.Hospital;
 import model.HospitalStaff;
 import model.UrgencyLevel;
 import service.BalancedMatch;
+import service.DonorReplies;
 import service.MatchingService;
 import service.MostReliableFirst;
 import service.NearestFirst;

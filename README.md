@@ -131,11 +131,11 @@ These Java concepts from the course are also used throughout:
 | Variables, data types and operators | Units, distances and reliability scores (`int`, `double`, `boolean`), scoring formulas in `BalancedMatch` |
 | Control structures | Menu loops and `switch` statements in [`ConsoleMenu`](src/app/ConsoleMenu.java), eligibility checks in `MatchingService.findEligibleDonors()` |
 | Arrays and collections | `BloodType.values()` and `UrgencyLevel[]` arrays, `List`, `Map` and `EnumMap` for donors, stock and alerts |
-| Methods and modularization | Packages for `model`, `service`, `auth`, `exception`, `gui` and `app`. Android helpers in `Ui`, `DonorReplies` and `Notifier` |
+| Methods and modularization | Packages for `model`, `service`, `auth`, `exception` and `app`. Android screens share helpers in `Ui` and `Notifier`, and the shared `service.DonorReplies` holds the donor reply steps |
 | Classes, objects and constructors | Validating constructors such as `Donor(...)` and `BloodRequest(...)`, and `BloodRequest.restore(...)` for loading saved data |
 | Exception handling | Custom checked exceptions in [src/exception/](src/exception/), `try`/`catch`/`finally` around saving and passwords, and user-facing error messages instead of crashes |
 
-See the [UML class diagrams](docs/UML-Diagram.md) for the domain model, services, exceptions, authentication and the Android app.
+See the [UML class diagrams](docs/UML-Diagram.md) for the domain model, services, exceptions, authentication and the Android app, and the [Android code guide](docs/Android-Code-Guide.md) for a walkthrough of the app's classes.
 
 ## Running the program
 
@@ -210,19 +210,19 @@ Screenshots of the search results, donor alert pop-up, staff donor replies and a
 | [src/exception/](src/exception/) | Specific errors handled by the application (shared) |
 | [src/app/](src/app/) | Console version: entry point, role menus and input handling (also used by the automated tests) |
 | [tests/app/](tests/app/) | Runnable automated checks and a CSV test example |
-| [docs/](docs/) | UML diagrams and testing evidence |
+| [docs/](docs/) | UML diagrams, testing evidence and the [Android code guide](docs/Android-Code-Guide.md) for the team's Q&A preparation |
 | [screenshots/](screenshots/) | Android screenshots and historical test images |
 
 For study, start with [User](src/model/User.java), [Donor](src/model/Donor.java) and [BloodRequest](src/model/BloodRequest.java). Then read [Registry](src/service/Registry.java) and [MatchingService](src/service/MatchingService.java). Follow a user action on Android from [MainActivity](android/app/src/main/java/com/group14/dugtongbuhay/MainActivity.java) through [RoleActivity](android/app/src/main/java/com/group14/dugtongbuhay/RoleActivity.java) into [StaffActivity](android/app/src/main/java/com/group14/dugtongbuhay/StaffActivity.java) and [DonorActivity](android/app/src/main/java/com/group14/dugtongbuhay/DonorActivity.java). Finally, study [AppCore](android/app/src/main/java/com/group14/dugtongbuhay/AppCore.java), [DataStore](src/service/DataStore.java) and [AccountAccess](src/auth/AccountAccess.java).
 
 | Area | Classes to study together |
 | --- | --- |
-| Android screens | AppCore, MainActivity, RoleActivity, DonorActivity, StaffActivity, AdminActivity, RegisterActivity, DonorReplies, Notifier, Ui |
+| Android screens | AppCore, MainActivity, RoleActivity, DonorActivity, StaffActivity, AdminActivity, RegisterActivity, Notifier, Ui |
 | People and permissions | User, Donor, HospitalStaff, Admin, Notifiable |
 | Donation rules | Donation, WholeBlood, Platelets, Plasma, BloodType |
 | Requests and hospitals | BloodRequest, UrgencyLevel, Hospital |
 | Places and distance | Location, GeoUtils, PlaceCatalog |
-| Matching and searching | MatchingService, MatchStrategy, NearestFirst, MostReliableFirst, BalancedMatch, HospitalFinder |
+| Matching and searching | MatchingService, MatchStrategy, NearestFirst, MostReliableFirst, BalancedMatch, HospitalFinder, DonorReplies |
 | Records and storage | Registry, DataStore, CsvUtil, SampleData, AuditLog |
 | Forecasting | StockForecast |
 
@@ -249,11 +249,12 @@ $sources = @(Get-ChildItem src,tests -Recurse -Filter '*.java' | ForEach-Object 
 javac --release 17 -encoding UTF-8 -d bin $sources
 java -cp bin app.SystemTests
 java -cp bin app.EmergencyRequestWorkflowTests
+java -cp bin app.DonorReplyTests
 ```
 
 On macOS or Linux, compile with `find src tests -name '*.java' -print0 | xargs -0 javac --release 17 -encoding UTF-8 -d bin`. In VS Code, include both `src` and `tests` in the Java source paths.
 
-These checks test the shared rules the Android app uses. On December 4, 2026, after the shared code was adapted for Android, all automated tests passed again, including 100 system checks and 9 emergency workflow checks. The Android app was then built in Android Studio and run on a Pixel 8 emulator, and a crash found during that testing was fixed. See [Testing Evidence](docs/Testing-Evidence.md) for all test classes, manual test cases, the Android checks and the defects found.
+These checks test the shared rules the Android app uses, including `DonorReplyTests` for the donor Accept / Decline flow. On December 4, 2026, all 13 test classes passed (100/100 system checks, 9 emergency workflow checks and 23 donor reply checks), and all 20 console manual test cases passed. The Android app was built in Android Studio and run on a Pixel 8 emulator, and a crash found during that testing was fixed. See [Testing Evidence](docs/Testing-Evidence.md) for all test classes, manual test cases, the Android checks and the defects found.
 
 ## Known limitations
 

@@ -1,4 +1,4 @@
-package com.group14.dugtongbuhay;
+package service;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -8,10 +8,11 @@ import java.util.regex.Pattern;
 import model.BloodRequest;
 import model.Donor;
 import model.HospitalStaff;
-import service.Registry;
 
 /**
- * Donor replies (accepted / declined) for one hospital, read from the saved audit log.
+ * Lets a donor accept or decline a request, and lists donor replies for a hospital.
+ * Used by the Android app; kept here with the shared code so the automated tests cover it.
+ * Replies are read from the saved audit log.
  * The audit log is stored in audit.csv, so replies survive an app restart, unlike in-memory inboxes.
  * Entries look like: "2026-12-04 21:45:10 | D009 | Donor D009 accepted REQ-001".
  */
@@ -69,6 +70,24 @@ public final class DonorReplies {
             }
         }
         return replies;
+    }
+
+    /**
+     * The donor answers a request: the same steps as the staff's "Record a donor's reply".
+     * Updates reliability, tells the hospital (the contact number only on accept), removes the
+     * invitation and writes the reply to the audit log. Returns the staff member who was told.
+     */
+    public static HospitalStaff respond(Registry registry, MatchingService matching, Donor donor,
+            BloodRequest request, boolean accepted) {
+        HospitalStaff staff = staffFor(registry, request);
+        matching.recordResponse(donor, staff, request, accepted); // checks consent, open request, hospital
+        if (!accepted) {
+            staff.receiveAlert("Donor " + donor.getId() + " (" + donor.getName() + ") declined "
+                    + request.getRequestId() + ".");
+        }
+        registry.removeAlerted(request.getRequestId(), donor);
+        registry.getAuditLog().record(donor.getId(), auditText(donor, request, accepted));
+        return staff;
     }
 
     /** The staff member who should hear the reply: the one who posted, or anyone at that hospital. */

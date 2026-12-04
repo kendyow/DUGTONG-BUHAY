@@ -73,7 +73,7 @@ Replies are read from the saved audit log (`audit.csv`) and pending invitations 
 | `app/.../RoleActivity.java` | Base screen for signed-in users, with change password and deactivate |
 | `app/.../DonorActivity.java`, `StaffActivity.java`, `AdminActivity.java` | One screen per role, following the matching `ConsoleMenu` methods |
 | `app/.../RegisterActivity.java` | Donor registration |
-| `app/.../DonorReplies.java` | Finds pending invitations for a donor and reads donor replies from the audit log |
+| `../src/service/DonorReplies.java` (shared) | A donor's Accept / Decline steps, pending invitations for a donor, and donor replies read from the audit log. Kept with the shared code so `DonorReplyTests` covers it |
 | `app/.../Notifier.java` | Phone notifications for staff when a donor replies |
 | `app/.../ui/Ui.java` | Shared building blocks: cards, rows, chips, stock grid, form dialogs |
 | `app/src/main/res/` | Layouts, colours, styles, icons. Edit these in the Layout Editor |

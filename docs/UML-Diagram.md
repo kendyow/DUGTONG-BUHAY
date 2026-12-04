@@ -378,6 +378,7 @@ classDiagram
         -showAccountStatus(Admin)
     }
     class DonorReplies {
+        +respond(Registry, MatchingService, Donor, BloodRequest, boolean)$ HospitalStaff
         +waitingFor(Registry, Donor)$ List
         +forHospital(Registry, String)$ List
         +staffFor(Registry, BloodRequest)$ HospitalStaff
@@ -434,7 +435,7 @@ classDiagram
     style DonorActivity fill:#FFF5EB,stroke:#FB923C,stroke-width:2px
     style StaffActivity fill:#FFF5EB,stroke:#FB923C,stroke-width:2px
     style AdminActivity fill:#FFF5EB,stroke:#FB923C,stroke-width:2px
-    style DonorReplies fill:#ECFDFC,stroke:#2DD4BF,stroke-width:2px
+    style DonorReplies fill:#F3F0FF,stroke:#A78BFA,stroke-width:2px
     style Notifier fill:#ECFDFC,stroke:#2DD4BF,stroke-width:2px
     style Ui fill:#ECFDFC,stroke:#2DD4BF,stroke-width:2px
     style Form fill:#ECFDFC,stroke:#2DD4BF,stroke-width:2px
@@ -447,5 +448,5 @@ classDiagram
 - **Inheritance:** every screen extends Android's `Activity`. `DonorActivity`, `StaffActivity` and `AdminActivity` also extend the abstract `RoleActivity`, which provides the header, sign-out, change password and deactivate options once for all three roles.
 - **Abstraction and polymorphism:** `RoleActivity.render()` is abstract. `refresh()` calls `render()`, and each role screen draws its own content, so the base class never needs to know which role is signed in.
 - **Encapsulation:** `AppCore` creates and holds the shared `Registry`, `DataStore` and `AccountAccess`, the same objects the console `Main` creates. It also runs slow password hashing on a background thread.
-- **Donor replies:** `DonorActivity` uses the shared `MatchingService.recordResponse()`, the same method as the staff's "Record a donor's reply". `DonorReplies` reads replies back from the saved audit log, and `Notifier` shows the phone notification.
+- **Donor replies:** `DonorActivity` calls the shared `DonorReplies.respond()`, which uses `MatchingService.recordResponse()`, the same method as the staff's "Record a donor's reply". `DonorReplies` (in `src/service/`, tested by `DonorReplyTests`) also reads replies back from the saved audit log, and `Notifier` shows the phone notification.
 
