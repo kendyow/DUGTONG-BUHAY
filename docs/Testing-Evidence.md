@@ -63,9 +63,9 @@ Take a screenshot of the full output and save it as `screenshots/08-automated-te
 | Measure | Result |
 |---|---|
 | Automated checks passed (`SystemTests`) | 100 / 100 |
-| Other automated test classes | All passed, including 23 donor reply checks (`DonorReplyTests`) |
+| Other automated test classes | All passed, including 25 donor reply checks (`DonorReplyTests`) |
 | Manual cases passed (console, Part B) | 20 / 20 |
-| Manual cases passed (Android, Part E4) | ___ / 14 (to be run by hand on the emulator) |
+| Manual cases passed (Android, Part E4) | ___ / 16 (to be run by hand on the emulator) |
 | Defects found and fixed | See Part E3 |
 | Observation | The shortage forecast can show a negative projected stock (B-: -0.5 in M-11). It is still flagged AT RISK, so the warning is correct; the number itself should be read as "none expected". |
 | Known limitations | See the README limitations section |
@@ -84,7 +84,7 @@ The Android project is in `android/`. It compiles the shared `model`, `service`,
 | Runs on the minimum Android version | Compared every Android and Java method the app and shared code call with the Android 8.0 (API 26) platform | Pass. The only Java 9 to 17 features used (records, lambdas, `List.of`, `String.strip`) are converted automatically by the Android build |
 | Gradle build in Android Studio | Android Studio Rabbit 2, Gradle JDK 21 | Pass: `BUILD SUCCESSFUL` |
 | App runs on a device | Pixel 8 emulator, Android 17 (API 37) | Pass: home screen, search, stock and sign-in screens open |
-| Donor reply logic | `app.DonorReplyTests` (committed): accept, decline, save and reload, a closed request, withdrawn consent, and who is notified | Pass: 23 checks |
+| Donor reply logic | `app.DonorReplyTests` (committed): accept, decline, save and reload, a closed request, withdrawn consent, who is notified, and replies leaving the list once a request is fulfilled | Pass: 25 checks |
 
 ### E2. Screens covered
 
@@ -124,6 +124,8 @@ Run these on an emulator or phone with fresh sample data. Fill in **Actual resul
 | A-10 | Donor | Register a new donor with phone `0912` | "Mobile number must be 11 digits starting with 09." | | |
 | A-11 | Donor | Set up a password for `D001` (alerted in A-09), sign in as Donor, tap the alert, choose **Accept** | Alert moves to "Answered or closed" and a phone notification appears | | |
 | A-12 | Staff | Sign in again as `S001` | "New donor reply" pop-up, and the reply shows under Donor replies with the donor's number | | |
+| A-12b | Staff | Mark that request as fulfilled, then open **Request history** | The reply leaves **Donor replies** and is listed under the request in Request history | | |
+| A-12c | Staff | Tap a reply under **Donor replies** | The reply disappears with no pop-up, stays hidden after signing out and in again, and is still listed (with the contact number) in **Request history** | | |
 | A-13 | Admin | Sign in as `A001`, tap a consenting donor, withdraw consent | "Consent withdrawn for …" and the donor shows "no consent" | | |
 | A-14 | Persistence | Close the app completely and open it again | Donors, stock, requests and donor replies are still there | | |
 
@@ -144,7 +146,7 @@ Save these in `screenshots/android/`. Use sample data only, never a real name or
 
 ## Latest verification
 
-On December 4, 2026, after the shared code was adapted for Android, every test class passed again, including 100 system checks and 9 emergency workflow checks. The retired Swing interface and its two GUI-only test classes (`FinderPanelTests`, `RequestHistoryPanelTests`) were then removed, and the remaining 12 test classes and the CSV example were run again: all passed. `DonorReplyTests` (23 checks) was then added for the Android reply flow, and the console manual cases in Part B were run: 20 of 20 passed. See Part E for the Android checks.
+On December 4, 2026, after the shared code was adapted for Android, every test class passed again, including 100 system checks and 9 emergency workflow checks. The retired Swing interface and its two GUI-only test classes (`FinderPanelTests`, `RequestHistoryPanelTests`) were then removed, and the remaining 12 test classes and the CSV example were run again: all passed. `DonorReplyTests` (25 checks) was then added for the Android reply flow, and the console manual cases in Part B were run: 20 of 20 passed. See Part E for the Android checks.
 
 On November 30, 2026, separate runs passed 100 system checks and 9 emergency workflow checks. Earlier runs passed 23 account deactivation checks, 3 donor profile checks, and 7 sign-in checks. The user reported successful stock, staff, and donor walkthroughs. Blank manual-test fields above remain available for the team to record a formal run.
 

@@ -24,12 +24,15 @@ public final class DonorReplies {
         public final String donorId;
         public final boolean accepted;
         public final String requestId;
+        /** True while the request is still open; false once it is fulfilled or cancelled. */
+        public final boolean requestOpen;
 
-        Reply(String time, String donorId, boolean accepted, String requestId) {
+        Reply(String time, String donorId, boolean accepted, String requestId, boolean requestOpen) {
             this.time = time;
             this.donorId = donorId;
             this.accepted = accepted;
             this.requestId = requestId;
+            this.requestOpen = requestOpen;
         }
     }
 
@@ -64,7 +67,8 @@ public final class DonorReplies {
                 if (request.getRequestId().equalsIgnoreCase(requestId)
                         && request.getHospitalName().equalsIgnoreCase(hospitalName)) {
                     replies.add(new Reply(match.group(1), match.group(2),
-                            "accepted".equals(match.group(3)), requestId));
+                            "accepted".equals(match.group(3)), requestId,
+                            request.getStatus() == BloodRequest.Status.OPEN));
                     break;
                 }
             }
