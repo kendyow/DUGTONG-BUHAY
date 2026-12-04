@@ -4,7 +4,6 @@ import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Arrays;
-import java.util.HexFormat;
 import java.util.regex.Pattern;
 
 import javax.crypto.SecretKeyFactory;
@@ -18,7 +17,6 @@ public final class PasswordHasher {
     private static final int HASH_BYTES = 32;
     private static final String RECORD_PREFIX = "pbkdf2-sha256$" + ITERATIONS + "$";
     private static final SecureRandom RANDOM = new SecureRandom();
-    private static final HexFormat HEX = HexFormat.of();
     private static final Pattern RECORD_FORMAT = Pattern.compile(Pattern.quote(RECORD_PREFIX)
             + "[0-9a-fA-F]{" + SALT_BYTES * 2 + "}\\$[0-9a-fA-F]{" + HASH_BYTES * 2 + "}");
 
@@ -34,7 +32,7 @@ public final class PasswordHasher {
         RANDOM.nextBytes(salt);
         byte[] derived = derive(password, salt);
         try {
-            return RECORD_PREFIX + HEX.formatHex(salt) + "$" + HEX.formatHex(derived);
+            return RECORD_PREFIX + toHex(salt) + "$" + toHex(derived);
         } finally {
             Arrays.fill(derived, (byte) 0);
         }
@@ -49,8 +47,8 @@ public final class PasswordHasher {
         int saltStart = RECORD_PREFIX.length();
         int separator = saltStart + SALT_BYTES * 2;
         int hashStart = separator + 1;
-        byte[] salt = HEX.parseHex(record, saltStart, separator);
-        byte[] expected = HEX.parseHex(record, hashStart, record.length());
+        byte[] salt = fromHex(record, saltStart, separator);
+        byte[] expected = fromHex(record, hashStart, record.length());
 
         try {
             byte[] actual = derive(password, salt);
@@ -77,5 +75,24 @@ public final class PasswordHasher {
         } finally {
             spec.clearPassword();
         }
+    }
+
+    // Small hex helpers instead of java.util.HexFormat, which older Android versions do not have.
+    private static String toHex(byte[] bytes) {
+        StringBuilder text = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) {
+            text.append(Character.forDigit((b >> 4) & 0xF, 16)).append(Character.forDigit(b & 0xF, 16));
+        }
+        return text.toString();
+    }
+
+    private static byte[] fromHex(String text, int start, int end) {
+        byte[] bytes = new byte[(end - start) / 2];
+        for (int i = 0; i < bytes.length; i++) {
+            int high = Character.digit(text.charAt(start + 2 * i), 16);
+            int low = Character.digit(text.charAt(start + 2 * i + 1), 16);
+            bytes[i] = (byte) ((high << 4) | low);
+        }
+        return bytes;
     }
 }
