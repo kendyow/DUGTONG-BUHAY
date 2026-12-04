@@ -263,7 +263,8 @@ public class MainActivity extends Activity {
             }
         }
         if (userAction) {
-            ScrollView scroll = findViewById(R.id.find_scroll);
+            // The <include> id (tab_find) replaces the ScrollView's own id, so look it up by the tab id.
+            ScrollView scroll = (ScrollView) tabs[TAB_FIND];
             scroll.post(() -> scroll.smoothScrollTo(0, summary.getTop()));
         }
     }
