@@ -43,6 +43,13 @@ public final class DonorReplies {
         return "Donor " + donor.getId() + (accepted ? " accepted " : " declined ") + request.getRequestId();
     }
 
+    /** The alert text a donor receives; same wording as MatchingService's alert message. */
+    public static String alertMessage(BloodRequest request) {
+        return String.format("%s: %s needs %s blood (%d unit(s)). Please respond within %d minutes.",
+                request.getUrgency(), request.getHospitalName(), request.getBloodTypeNeeded(),
+                request.getUnitsNeeded(), request.getUrgency().getResponseWindowMinutes());
+    }
+
     /** All replies to requests of the given hospital, oldest first. */
     public static List<Reply> forHospital(Registry registry, String hospitalName) {
         List<Reply> replies = new ArrayList<>();

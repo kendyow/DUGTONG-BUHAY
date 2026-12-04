@@ -31,14 +31,14 @@ The phone keeps its own records in the app's private storage, separate from the 
 | Find blood | Blood-type chips, units, location, ranked hospital cards with OpenStreetMap links | `FinderPanel` |
 | Stock | Colour-coded stock per blood type for each hospital | `StockPanel` |
 | Sign in | Role picker, sign-in, donor registration, first-time setup | `RoleDialogs`, `GuiMain --setup-account` |
-| Donor | Profile and eligibility, **Accept / Decline** buttons for hospital requests, consent and health switches, alerts, donations, profile edit | `ConsoleMenu.donorMenu` |
+| Donor | Profile and eligibility, tappable alerts with an **Accept / Decline** pop-up, consent and health switches, alerts, donations, profile edit | `ConsoleMenu.donorMenu` |
 | Hospital staff | **Donor replies** with a pop-up and phone notification, stock updates, post a request and rank donors, record replies, fulfilment, forecast, inbox, history | `ConsoleMenu.staffMenu` |
 | Admin | Summary, donor privacy requests, staff accounts, account status, audit log | `ConsoleMenu.adminMenu` |
 
 ## Donor replies
 
 1. Staff post a request. Matching donors get an invitation.
-2. The donor's page shows **Needs your answer** with **Accept** and **Decline**. Accepting shares the donor's name and mobile number with the hospital. Declining shares nothing and lowers the reliability score, as in the staff's "Record a donor's reply".
+2. Under **My alerts** on the donor's page, alerts that still need an answer are marked "Tap to accept or decline". Tapping one opens a pop-up with **Accept**, **Decline** and **Later**. Accepting shares the donor's name and mobile number with the hospital. Declining shares nothing and lowers the reliability score, as in the staff's "Record a donor's reply".
 3. The phone shows a notification, and the staff screen shows the reply under **Donor replies**. New replies pop up the next time the staff screen opens. Tapping an accepted reply opens the dialler.
 
 Replies are read from the saved audit log (`audit.csv`) and pending invitations from `alerted.csv`, so both survive an app restart. Replies recorded on the desktop with "Record a donor's reply" also appear.
